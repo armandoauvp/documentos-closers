@@ -1,0 +1,2 @@
+# Mantém LF em todo lugar, para o build --checar comparar igual em qualquer máquina
+* text=auto eol=lf

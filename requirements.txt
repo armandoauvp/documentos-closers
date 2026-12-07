@@ -1,0 +1,2 @@
+pyyaml>=6
+segno>=1.6

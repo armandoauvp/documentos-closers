@@ -1,0 +1,10 @@
+nome: AUVP Câmbio
+
+cta:
+  url: https://auvpcapital.com.br/cambio/
+  texto: auvpcapital.com.br/cambio
+
+minimo_pessoa_fisica: USD 5 mil  # abaixo disso, só alunos da Escola e clientes da consultoria
+
+aviso_resumo: Valores de câmbio em simulação não representam oferta final.
+aviso: Valores de simulação não representam oferta final. Taxas sujeitas a variação. Documentação exigida conforme a finalidade da operação.

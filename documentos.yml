@@ -1,0 +1,30 @@
+# Catálogo dos documentos. Cada um é gerado em dist/<id>/ por `python scripts/build.py`.
+#
+# pasta      onde ficam o template e os arquivos do documento
+# templates  arquivos com marcações {{ }} que o build preenche com a fonte
+# modo       arquivo-unico: só os templates vão para dist/ (imagens embutidas)
+#            site: a pasta inteira vai para dist/ e os templates são preenchidos
+# utm        acrescentadas a todo {{ link }} e {{ qr }} do documento
+# etapas     etapas da jornada (ver jornada.md)
+
+documentos:
+  - id: laminas
+    nome: Lâminas de produto AUVP Capital
+    etapas: [3-apresentacao, 6-relacionamento]
+    publico: lead em negociação, enviado pelo closer
+    pasta: documentos/laminas
+    modo: arquivo-unico
+    templates: [laminas.html]
+    renomear: {laminas.html: laminas-auvp.html}
+    utm:
+      utm_source: lamina_vendas
+      utm_medium: link
+      utm_campaign: organico
+
+  - id: onboarding
+    nome: Apresentação de onboarding da AUVP Escola
+    etapas: [5-onboarding]
+    publico: aluno recém-matriculado, na chamada de boas-vindas
+    pasta: documentos/onboarding
+    modo: site
+    templates: [index.html, js/config.js, js/ecossistema.js]

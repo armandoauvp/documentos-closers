@@ -1,0 +1,16 @@
+# AUVP Escola: o que o aluno recebe depois de comprar (usado no onboarding).
+
+duracao: 1 ano
+
+live_semanal:
+  dia: segunda-feira
+  horario: 19h
+
+links:
+  minha_auvp: https://minha.auvp.com.br/
+  aulas: https://www.aulasauvp.com.br/start
+  comunidade: https://comunidade.auvp.com.br/
+  minhas_financas: https://financas.auvp.com.br/dashboard/home
+  diagrama_cerrado: https://ferramentas.auvp.com.br/home
+  analitica: https://analitica.auvp.com.br/
+  apresente_se: https://comunidade.auvp.com.br/topic/8-apresente-se/  # post "Apresente-se" do Raul

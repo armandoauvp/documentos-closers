@@ -1,0 +1,33 @@
+nome: AUVP Consultoria
+
+cta:  # botão e QR Code "Agendar diagnóstico"
+  url: https://form.auvp.com.br/to/nrLyZhc6
+saiba_mais:  # botão "Saiba mais" da lâmina geral
+  url: https://auvpcapital.com.br/
+
+patrimonio_minimo: R$ 300 mil
+cartoes: Mastercard Platinum, Black, Ultrablue e World Legend
+
+abertura_conta:
+  url: https://auvpcapital.com.br/abertura-conta-pf/
+pagina_planos:  # planos e códigos de troca de assessoria
+  url: https://auvpcapital.com.br/planos/
+
+kinvo: Kinvo Premium por até 12 meses
+
+planos:
+  se_vira_ai:
+    nome: Se Vira Aí
+    tipo: Autoatendimento
+    taxa_mensal_min: 0,025%
+    taxa_mensal_max: 0,033%
+    taxa_anual: 0,3% a 0,4% a.a.
+  me_diz_o_que_fazer:
+    nome: Me Diz O Que Fazer
+    tipo: Básico
+    taxa_mensal: 0,075%
+    taxa_anual: 0,9% a.a.
+  resolve_ai:
+    nome: Resolve Aí
+    tipo: Consultoria completa
+    taxa: Definida conforme o patrimônio orientado

@@ -1,0 +1,21 @@
+nome: AUVP Crédito
+
+cta:
+  url: https://simularcredito.auvpcapital.com.br/
+  texto: simularcredito.auvpcapital.com.br
+
+instituicoes: mais de 20
+
+garantia_imovel:
+  taxa_minima_ipca: 1,19%   # a.m. + IPCA
+  taxa_prefixada: 1,49%     # a.m.
+  taxa_media: 1,3%          # a.m., média das operações estruturadas pela AUVP
+  prazo_maximo_meses: 240
+  vezes_mais_barato: 5x     # "até 5x mais barato que empréstimos tradicionais"
+
+comparativo:  # taxas de mercado citadas na lâmina
+  cheque_especial: 7,96%
+  cheque_especial_aproximado: 8%   # "chega perto de 8% ao mês"; mantenha coerente com o valor acima
+  emprestimo_pessoal: 6%           # "acima de 6% a.m."
+
+aviso: A AUVP não concede crédito diretamente; atua como intermediária junto a instituições financeiras, e as operações estão sujeitas à aprovação de cada instituição.

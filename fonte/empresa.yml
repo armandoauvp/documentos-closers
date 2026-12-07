@@ -1,0 +1,22 @@
+# Fatos institucionais da AUVP, usados em vários documentos.
+# Edite aqui e rode `python scripts/build.py`: todos os documentos que citam o valor são atualizados.
+
+nome: AUVP Capital
+
+site:
+  url: https://auvpcapital.com.br/
+  texto: auvpcapital.com.br
+
+ranking_btg:
+  # Usado como "Top 1 no ranking do BTG Pactual por <periodo>" e "consultoria nº 1 do BTG Pactual por <periodo>"
+  periodo: dois anos consecutivos
+
+cnpj:
+  consultoria: 49.479.036/0001-99
+  corretora_seguros: 61.277.277/0001-50
+
+razao_social:
+  consultoria: AUVP Consultoria Financeira de Investimentos Ltda
+  corretora_seguros: AUVP Corretora de Seguros
+
+regulacao_consultoria: Resolução CVM nº 19/2021
