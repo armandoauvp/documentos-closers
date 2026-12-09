@@ -1,6 +1,6 @@
 {
  "guia-escola": {
-  "hash": "12fdffdb177e82add685777cd36a7d8644395c839b0d3476e7cb59e649124275",
+  "hash": "14d3d1f6c32bee298adbd3f2980f77f7d9a8a26d046fa598adad7a335b23de50",
   "capa": "guia-escola.jpg",
   "pdf": "guia-escola.pdf"
  },
@@ -44,7 +44,7 @@
   }
  },
  "onboarding": {
-  "hash": "4c44127e2b10276a7bd34adcde03341fed2086f0e05e6b58f2bdf1418cbfa7d6",
+  "hash": "a5d98390822661467006fa36df998574d76a763fe988da7b7b8e5c40dc807da0",
   "capa": "onboarding.jpg"
  }
 }

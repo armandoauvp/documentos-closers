@@ -175,14 +175,6 @@ mark{background:var(--ouro-claro);color:inherit;padding:0 1px}
 .exemplos{list-style:none;margin:0;padding:0;max-width:760px}
 .exemplos li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--z200);color:var(--z700)}
 
-/* ---------- em aberto (markdown) ---------- */
-.md h2{font-size:20px;margin:32px 0 12px}
-.md p{color:var(--z700)}
-.md table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--z200);font-size:14px}
-.md th{text-align:left;font:700 13px/1 var(--titulo);color:var(--z700);padding:12px 14px;border-bottom:1.5px solid var(--z900)}
-.md td{padding:12px 14px;border-bottom:1px solid var(--z100);vertical-align:top}
-.md code{font:12px ui-monospace,Consolas,monospace;background:var(--z100);padding:1px 4px}
-
 .rodape{max-width:var(--largura);margin:0 auto;padding:28px 24px 40px;display:flex;align-items:center;gap:16px;color:var(--z600);font-size:12px;border-top:1px solid var(--z200)}
 .rodape .logo{color:var(--z900);width:70px;height:14px}
 .rodape #gerado{margin-left:auto}

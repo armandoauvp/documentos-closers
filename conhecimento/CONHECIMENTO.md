@@ -93,6 +93,7 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 - `escola.duracao` = 1 ano
 - `escola.live_semanal.dia` = segunda-feira
 - `escola.live_semanal.horario` = 19h
+- `escola.live_semanal.periodo` = 2 primeiros meses
 - `escola.links.minha_auvp` = https://minha.auvp.com.br/
 - `escola.links.aulas` = https://www.aulasauvp.com.br/start
 - `escola.links.comunidade` = https://comunidade.auvp.com.br/
@@ -112,7 +113,7 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 - `escola.numeros.investidores_formados` = +55 mil
 - `escola.numeros.contas_abertas` = +100 mil
 - `escola.numeros.comunidade` = 40 mil
-- `escola.aulas_total` = 100
+- `escola.aulas_total` = 120
 - `escola.modulos.preparando_seu_cerebro.aulas` = 9
 - `escola.modulos.preparando_seu_cerebro.extras` = 2
 - `escola.modulos.organize_seus_gastos.aulas` = 6
@@ -233,10 +234,7 @@ Depois da decisão, ajuste a `fonte/` (ou o template), rode o build e mova o ite
 
 ## Para decidir
 
-| # | Assunto | Onde | O que diverge |
-|---|---|---|---|
-| 14 | Quantidade de aulas | Central (solucoes.ts) × fonte | O repositório central diz "+120 aulas". A fonte (`escola.aulas_total`) e os documentos dizem 100. Qual é o número atual? |
-| 15 | Plantão ao vivo | Central (solucoes.ts) × Guia da Escola | O central fala em plantão "durante 2 meses, toda segunda-feira, às 19h". O guia descreve uma live semanal, sem prazo. O plantão é só nos 2 primeiros meses? |
+Nada pendente.
 
 ## Resolvidas
 
@@ -255,6 +253,8 @@ Depois da decisão, ajuste a `fonte/` (ou o template), rode o build e mova o ite
 | 11 | Tamanho da comunidade | Os dois números estão certos. |
 | 12 | Crédito: bancos ou instituições | Fica "instituições", como nas lâminas. O guia foi ajustado. |
 | 13 | UTMs no guia | `utm_source=guia_escola` aprovado. |
+| 14 | Quantidade de aulas | São 120 aulas (`escola.aulas_total`). |
+| 15 | Plantão ao vivo | Só nos 2 primeiros meses (`escola.live_semanal.periodo`), no guia e no onboarding. |
 | — | Links das lâminas com `&` e `&amp;` misturados | O build monta todos os links a partir da fonte, já com as UTMs do documento. |
 | — | QR Codes podiam apontar para link diferente do botão | O build gera o QR a partir do mesmo link do botão. |
 
@@ -302,7 +302,7 @@ Guia completo · AUVP Escola
  AUVP Escola
  VOCÊ ESTÁ AQUI 
  Nosso treinamento completo para ir do zero à liberdade financeira.
- Mais de 100 aulas para assistir no seu ritmo, com material de apoio, ferramentas e gente para tirar dúvida do lado.
+ Mais de 120 aulas para assistir no seu ritmo, com material de apoio, ferramentas e gente para tirar dúvida do lado.
  auvp.com.br ↗ 
  Junto com a Escola, você também tem 
  Módulos Avançados
@@ -315,7 +315,7 @@ Guia completo · AUVP Escola
  Ferramentas próprias para seus estudos e a gestão da carteira.
  auvp.com.br ↗ 
  Atualização de Mercado
- Ao vivo com Raul Sena, toda segunda-feira, às 19h.
+ Ao vivo com Raul Sena, toda segunda-feira, às 19h, nos 2 primeiros meses.
  comunidade.auvp.com.br ↗ 
  E QUANDO VOCÊ QUISER IR ALÉM DO APRENDIZADO 
  AUVP Capital & Banking
@@ -356,8 +356,8 @@ Guia completo · AUVP Escola
  +100 mil contas abertas 
  O que é a AUVP Escola e como funciona
  A formação completa para você sair do zero e chegar à autonomia: domine o mundo dos investimentos, com material, ferramentas e uma comunidade para tirar dúvidas e partilhar conhecimento.
- +100 aulas Aulas gravadas para assistir quando e onde quiser, no seu próprio ritmo.
- 1 ano de acesso Ao curso, às ferramentas e às atualizações de mercado ao vivo com o Raul Sena, toda segunda-feira, às 19h.
+ +120 aulas Aulas gravadas para assistir quando e onde quiser, no seu próprio ritmo.
+ 1 ano de acesso Ao curso e às ferramentas, com plantão ao vivo com o Raul Sena nos 2 primeiros meses.
  40 mil investidores Conecte-se a uma rede de pessoas para tirar dúvidas, partilhar conhecimento e não investir sozinho.
  Para quem é a AUVP?
  É para quem entende que o caminho para a liberdade financeira está na disciplina e no conhecimento sólido, e não em atalhos.
@@ -431,7 +431,7 @@ Guia completo · AUVP Escola
  Pratique o que aprendeu em cada módulo para fixar o conteúdo.
  ATUALIZAÇÃO DE MERCADO AO VIVO 
  Bateu a dúvida? Estamos sempre por aqui.
- Atualização de Mercado semanal. Toda segunda-feira, às 19h, ao vivo com o Raul Sena.
+ Plantão ao vivo. Nos 2 primeiros meses, toda segunda-feira, às 19h, com o Raul Sena.
  Comunidade. Alunos e especialistas de prontidão para tirar dúvidas.
  App próprio. Aulas no celular, para estudar onde estiver.
  07 
@@ -899,7 +899,7 @@ Onboarding AUVP
  05 Analítica 
  Plataforma de aulas 
  Print da plataforma de aulas assets/img/aulas.png 
- Mais de 100 aulas gravadas, do zero ao avançado, para você estudar no seu ritmo, quando e onde quiser.
+ Mais de 120 aulas gravadas, do zero ao avançado, para você estudar no seu ritmo, quando e onde quiser.
  Abrir 
  Comunidade 
  Print da comunidade assets/img/comunidade.png 
@@ -931,7 +931,7 @@ Onboarding AUVP
  Dom
  Toda segunda-feira
  19h
- Encontros semanais fixos durante todo o seu período de 1 ano.
+ Encontros semanais fixos nos 2 primeiros meses do seu acesso.
  Encontros ao vivo
  Conteúdos extras para você aprofundar seus estudos e acompanhar o que movimenta o mercado no Brasil e no mundo.
  Tudo fica gravado

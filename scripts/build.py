@@ -477,7 +477,7 @@ def gerar_site(destino, dados, origem, catalogo, jornada, closers):
         "gerado_em": datetime.now(timezone.utc).isoformat(timespec="minutes"),
         "trilhas": jornada["trilhas"], "etapas": etapas, "documentos": documentos,
         "closers": [{"id": c["id"], "nome": c["nome"]} for c in closers],
-        "fatos": fatos, "divergencias": divergencias,
+        "fatos": fatos,
     }
     (destino / "dados.json").write_text(json.dumps(pacote, ensure_ascii=False, indent=1), encoding="utf-8")
     shutil.copytree(PLATAFORMA, destino, dirs_exist_ok=True)

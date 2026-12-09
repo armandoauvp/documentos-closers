@@ -2,9 +2,10 @@
 
 duracao: 1 ano
 
-live_semanal:
+live_semanal:  # plantão ao vivo com o Raul Sena
   dia: segunda-feira
   horario: 19h
+  periodo: 2 primeiros meses  # só no começo do acesso, não no ano todo
 
 links:
   minha_auvp: https://minha.auvp.com.br/
@@ -34,7 +35,7 @@ numeros:  # AUVP em números
   contas_abertas: +100 mil
   comunidade: 40 mil   # "40 mil investidores" na comunidade
 
-aulas_total: 100   # usado como "+100 aulas" e "Mais de 100 aulas"
+aulas_total: 120   # usado como "+120 aulas" e "Mais de 120 aulas"
 
 modulos:  # treinamento principal: quantidade de aulas (e extras) por módulo
   preparando_seu_cerebro: {aulas: 9, extras: 2}

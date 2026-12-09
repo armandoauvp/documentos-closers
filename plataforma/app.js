@@ -241,42 +241,9 @@
     $("#copiar-prompt").onclick = () => copiar(instrucoes, "Instruções copiadas");
   }
 
-  // ---------- Em aberto (markdown simples: títulos, parágrafos, tabelas, `código` e **negrito**)
-
-  function inline(t) {
-    return esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
-  }
-
-  function markdown(md) {
-    const out = [];
-    const linhas = md.split(/\r?\n/);
-    for (let i = 0; i < linhas.length; i++) {
-      const l = linhas[i];
-      if (/^#\s/.test(l)) continue; // o título vai na abertura
-      if (/^##\s/.test(l)) { out.push(`<h2>${inline(l.replace(/^##\s/, ""))}</h2>`); continue; }
-      if (/^\|/.test(l)) {
-        const bloco = [];
-        while (i < linhas.length && /^\|/.test(linhas[i])) bloco.push(linhas[i++]);
-        i--;
-        const cel = (x) => x.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
-        const [cab, , ...corpo] = bloco;
-        out.push(`<table><thead><tr>${cel(cab).map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${corpo.map((r) => `<tr>${cel(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
-        continue;
-      }
-      if (l.trim()) out.push(`<p>${inline(l)}</p>`);
-    }
-    return out.join("");
-  }
-
-  function telaEmAberto() {
-    return abertura("O que ainda não afirmar ao cliente",
-      "Conflitos entre materiais que esperam decisão da liderança. Enquanto estiverem aqui, confirme antes de prometer.") +
-      `<section class="secao md">${markdown(estado.dados.divergencias)}</section>`;
-  }
-
   // ---------- roteamento
 
-  const TELAS = { jornada: telaJornada, documentos: telaDocumentos, fatos: telaFatos, assistente: telaAssistente, "em-aberto": telaEmAberto };
+  const TELAS = { jornada: telaJornada, documentos: telaDocumentos, fatos: telaFatos, assistente: telaAssistente };
 
   function render() {
     const aba = (location.hash.slice(1) || "documentos").split("/")[0];
@@ -317,6 +284,8 @@
     } else {
       localStorage.removeItem(CHAVE_CLOSER);
     }
+    // Sem a Vercel não há login (e /sair não existe): esconde o botão no servidor local
+    if (["localhost", "127.0.0.1"].includes(location.hostname)) $(".sair").hidden = true;
     $("#gerado").textContent = `Atualizado em ${new Date(gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`;
     render();
   }

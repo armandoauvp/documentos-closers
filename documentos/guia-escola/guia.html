@@ -246,7 +246,7 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
         <a class="item" href="{{ link escola.links.modulos_avancados }}"><span class="ib"><svg class="ico" viewBox="0 0 16 16"><path d="M8 2 2 5l6 3 6-3-6-3ZM2 8l6 3 6-3M2 11l6 3 6-3"/></svg></span><h4>Módulos Avançados</h4><p>Análise de Setores, Geopolítica, Indicadores e Aulas Técnicas.</p><span class="link-seta">{{ escola.site.texto }} ↗</span></a>
         <a class="item" href="{{ link escola.links.modulos_avancados }}"><span class="ib"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2 10 0 12M8 2c-2 2-2 10 0 12"/></svg></span><h4>Módulo Internacional</h4><p>Renda fixa internacional, stocks, REITs e Private Equity.</p><span class="link-seta">{{ escola.site.texto }} ↗</span></a>
         <a class="item" href="{{ link escola.links.metodologia }}"><span class="ib"><svg class="ico" viewBox="0 0 16 16"><path d="M2 14h12M4 12V8M7 12V5M10 12V7M13 12V3"/></svg></span><h4>Ferramentas</h4><p>Ferramentas próprias para seus estudos e a gestão da carteira.</p><span class="link-seta">{{ escola.site.texto }} ↗</span></a>
-        <a class="item" href="{{ link escola.links.lives }}"><span class="ib"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.5 5.5v5l4-2.5-4-2.5Z"/></svg></span><h4>Atualização de Mercado</h4><p>Ao vivo com Raul Sena, toda {{ escola.live_semanal.dia }}, às {{ escola.live_semanal.horario }}.</p><span class="link-seta">{{ escola.links.lives.texto }} ↗</span></a>
+        <a class="item" href="{{ link escola.links.lives }}"><span class="ib"><svg class="ico" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M6.5 5.5v5l4-2.5-4-2.5Z"/></svg></span><h4>Atualização de Mercado</h4><p>Ao vivo com Raul Sena, toda {{ escola.live_semanal.dia }}, às {{ escola.live_semanal.horario }}, nos {{ escola.live_semanal.periodo }}.</p><span class="link-seta">{{ escola.links.lives.texto }} ↗</span></a>
       </div>
     </div>
   </div>
@@ -292,7 +292,7 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
   <p class="texto" style="margin-top:12px;font-size:12.8px;max-width:600px">A formação completa para você sair do zero e chegar à autonomia: domine o mundo dos investimentos, com material, ferramentas e uma comunidade para tirar dúvidas e partilhar conhecimento.</p>
   <div class="destaques">
     <div><strong>+{{ escola.aulas_total }}<small>aulas</small></strong><p>Aulas gravadas para assistir quando e onde quiser, no seu próprio ritmo.</p></div>
-    <div><strong>{{ escola.duracao }}<small>de acesso</small></strong><p>Ao curso, às ferramentas e às atualizações de mercado ao vivo com o Raul Sena, toda {{ escola.live_semanal.dia }}, às {{ escola.live_semanal.horario }}.</p></div>
+    <div><strong>{{ escola.duracao }}<small>de acesso</small></strong><p>Ao curso e às ferramentas, com plantão ao vivo com o Raul Sena nos {{ escola.live_semanal.periodo }}.</p></div>
     <div><strong>{{ escola.numeros.comunidade }}<small>investidores</small></strong><p>Conecte-se a uma rede de pessoas para tirar dúvidas, partilhar conhecimento e não investir sozinho.</p></div>
   </div>
 
@@ -372,7 +372,7 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
     <div>
       <h3>Bateu a dúvida? Estamos sempre por aqui.</h3>
       <ul class="marcas">
-        <li><b>Atualização de Mercado semanal.</b> Toda {{ escola.live_semanal.dia }}, às {{ escola.live_semanal.horario }}, ao vivo com o Raul Sena.</li>
+        <li><b>Plantão ao vivo.</b> Nos {{ escola.live_semanal.periodo }}, toda {{ escola.live_semanal.dia }}, às {{ escola.live_semanal.horario }}, com o Raul Sena.</li>
         <li><b>Comunidade.</b> Alunos e especialistas de prontidão para tirar dúvidas.</li>
         <li><b>App próprio.</b> Aulas no celular, para estudar onde estiver.</li>
       </ul>

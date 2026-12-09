@@ -5,10 +5,7 @@ Depois da decisão, ajuste a `fonte/` (ou o template), rode o build e mova o ite
 
 ## Para decidir
 
-| # | Assunto | Onde | O que diverge |
-|---|---|---|---|
-| 14 | Quantidade de aulas | Central (solucoes.ts) × fonte | O repositório central diz "+120 aulas". A fonte (`escola.aulas_total`) e os documentos dizem 100. Qual é o número atual? |
-| 15 | Plantão ao vivo | Central (solucoes.ts) × Guia da Escola | O central fala em plantão "durante 2 meses, toda segunda-feira, às 19h". O guia descreve uma live semanal, sem prazo. O plantão é só nos 2 primeiros meses? |
+Nada pendente.
 
 ## Resolvidas
 
@@ -27,5 +24,7 @@ Depois da decisão, ajuste a `fonte/` (ou o template), rode o build e mova o ite
 | 11 | Tamanho da comunidade | Os dois números estão certos. |
 | 12 | Crédito: bancos ou instituições | Fica "instituições", como nas lâminas. O guia foi ajustado. |
 | 13 | UTMs no guia | `utm_source=guia_escola` aprovado. |
+| 14 | Quantidade de aulas | São 120 aulas (`escola.aulas_total`). |
+| 15 | Plantão ao vivo | Só nos 2 primeiros meses (`escola.live_semanal.periodo`), no guia e no onboarding. |
 | — | Links das lâminas com `&` e `&amp;` misturados | O build monta todos os links a partir da fonte, já com as UTMs do documento. |
 | — | QR Codes podiam apontar para link diferente do botão | O build gera o QR a partir do mesmo link do botão. |
