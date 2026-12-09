@@ -42,7 +42,7 @@ function telaEntrada(destino, erro = "", status = 200) {
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>Entrar · Central dos Closers AUVP</title>
+<meta name="robots" content="noindex, nofollow"><title>Entrar na Central dos Closers AUVP</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:'Anek Latin';font-weight:700;src:url(/assets/fontes/anek-latin-700.woff2) format('woff2')}
@@ -51,12 +51,12 @@ body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0D0D0
 .caixa{width:100%;max-width:380px;background:#17171B;border:1px solid #26262B;border-top:2px solid #EFBF4E;padding:36px 32px}
 .logo{display:block;flex:none;width:110px;height:21px;background:#EFBF4E;-webkit-mask:url(/assets/logo-auvp.svg) no-repeat left/contain;mask:url(/assets/logo-auvp.svg) no-repeat left/contain}
 .cabeca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}
-.sobre{font:700 11px/1 'Anek Latin',sans-serif;text-align:right;letter-spacing:.2em;text-transform:uppercase;color:#EFBF4E}
+.sobre{font:700 11px/1 'Anek Latin',sans-serif;text-align:right;letter-spacing:.05em;text-transform:uppercase;color:#EFBF4E}
 h1{margin:0 0 24px;font:700 26px/1.15 'Anek Latin',sans-serif}
-label{display:block;font:700 10px/1 'Anek Latin',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#A1A1AA;margin-bottom:8px}
+label{display:block;font:700 14px/1 'Anek Latin',sans-serif;color:#D4D4D8;margin-bottom:8px}
 input{width:100%;padding:12px 14px;background:#0D0D0F;border:1px solid #3F3F46;color:#fff;font:inherit}
 input:focus{outline:2px solid #EFBF4E;outline-offset:1px;border-color:#EFBF4E}
-button{margin-top:16px;width:100%;padding:13px;border:0;background:#EFBF4E;color:#18181B;font:700 15px 'Anek Latin',sans-serif;cursor:pointer}
+button{margin-top:16px;width:100%;min-height:48px;padding:13px;border:0;background:#EFBF4E;color:#18181B;font:700 15px 'Anek Latin',sans-serif;cursor:pointer}
 button:hover{background:#F5CF73}
 .erro{margin:0 0 16px;padding:10px 12px;border-left:2px solid #F87171;background:#2A1515;color:#FCA5A5;font-size:14px}
 </style></head><body>

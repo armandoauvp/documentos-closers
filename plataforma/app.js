@@ -50,14 +50,13 @@
   };
   const etapaNome = (id) => {
     const i = estado.dados.etapas.findIndex((e) => e.id === id);
-    return i < 0 ? id : `${String(i + 1).padStart(2, "0")} · ${estado.dados.etapas[i].nome}`;
+    return i < 0 ? id : `${i + 1}. ${estado.dados.etapas[i].nome}`;
   };
   const docPorId = (id) => estado.dados.documentos.find((d) => d.id === id);
 
-  function abertura(sobre, tituloHtml, texto, extra = "") {
+  function abertura(titulo, texto, extra = "") {
     return `<section class="abertura"><div class="abertura__in">
-      <div class="sobretitulo">${esc(sobre)}</div>
-      <h1>${tituloHtml}</h1>
+      <h1>${esc(titulo)}</h1>
       ${texto ? `<p>${esc(texto)}</p>` : ""}${extra}
     </div></section>`;
   }
@@ -82,7 +81,7 @@
       return `<li class="etapa ${visivel(e) ? "" : "apagada"}"><button type="button" data-etapa="${esc(e.id)}" aria-pressed="${e.id === estado.etapa}" ${visivel(e) ? "" : "disabled"}>
         <span class="n">${String(i + 1).padStart(2, "0")}</span>
         <span class="nome">${esc(e.nome)}</span>
-        <span class="qtd">${n ? `<b>${n}</b> documento${n > 1 ? "s" : ""}` : "sem documento"}${e.lacunas?.length ? ` · ${e.lacunas.length} lacuna${e.lacunas.length > 1 ? "s" : ""}` : ""}</span>
+        <span class="qtd">${n ? `<b>${n}</b> documento${n > 1 ? "s" : ""}` : "Sem documento"}${e.lacunas?.length ? `<br>${e.lacunas.length} sem material` : ""}</span>
       </button></li>`;
     }).join("")}</ol>`;
 
@@ -90,21 +89,21 @@
     const docs = docsDaTrilha(e).map(docPorId).filter(Boolean);
     const detalhe = `
       <section class="secao">
-        <div class="rotulo">Etapa ${esc(etapaNome(e.id).slice(0, 2))} · ${e.trilhas.map((t) => esc(trilhas[t].nome)).join(" e ")}</div>
-        <h2 style="font-size:30px;margin-top:10px">${esc(e.nome)}</h2>
+        <h2 style="font-size:30px">${esc(e.nome)}</h2>
+        <p class="etapa-info">Etapa ${etapas.indexOf(e) + 1} de ${etapas.length}, nas trilhas ${e.trilhas.map((t) => esc(trilhas[t].nome)).join(" e ")}.</p>
         <div class="detalhe">
-          <div class="criterio"><div class="rotulo">Objetivo</div><p>${esc(e.objetivo)}</p></div>
-          <div class="criterio"><div class="rotulo">Entra quando</div><p>${esc(e.entrada)}</p></div>
-          <div class="criterio"><div class="rotulo">Sai quando</div><p>${esc(e.saida)}</p></div>
+          <div class="criterio"><h3>Objetivo</h3><p>${esc(e.objetivo)}</p></div>
+          <div class="criterio"><h3>Entra quando</h3><p>${esc(e.entrada)}</p></div>
+          <div class="criterio"><h3>Sai quando</h3><p>${esc(e.saida)}</p></div>
         </div>
         ${e.dica ? `<div class="dica"><b>Como usar.</b> ${esc(e.dica)}</div>` : ""}
       </section>
-      ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">Abra, baixe ou copie os links já com as suas UTMs.</p><div class="docs">${docs.map(cartaoDoc).join("")}</div></section>` : ""}
-      ${e.fatos?.length ? `<section class="secao"><h2>Regras e números que você usa aqui</h2><p class="sub">Sempre a versão oficial da fonte.</p><div class="fatos-etapa">${e.fatos.map((f) => `<div class="fato-chip"><code>${esc(f.chave)}</code><strong>${esc(f.valor)}</strong></div>`).join("")}</div></section>` : ""}
-      ${e.lacunas?.length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Lacunas da jornada: quando o documento chegar, ele entra aqui.</p><div class="lacunas">${e.lacunas.map((l) => `<div class="lacuna"><span class="rotulo">Lacuna</span><b>${esc(l)}</b></div>`).join("")}</div></section>` : ""}`;
+      ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">${closer() ? "Os links, QR Codes e HTML já saem com a sua identificação (utm_content)." : "Abra, baixe ou copie os links de cada material."}</p><div class="docs">${docs.map(cartaoDoc).join("")}</div></section>` : ""}
+      ${e.fatos?.length ? `<section class="secao"><h2>Regras e números que você usa aqui</h2><div class="fatos-etapa" style="margin-top:16px">${e.fatos.map((f) => `<div class="fato-chip"><code>${esc(f.chave)}</code><strong>${esc(f.valor)}</strong></div>`).join("")}</div></section>` : ""}
+      ${e.lacunas?.length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Estes documentos desta etapa ainda não existem.</p><div class="lacunas">${e.lacunas.map((l) => `<div class="lacuna">${esc(l)}</div>`).join("")}</div></section>` : ""}`;
 
-    return abertura("Jornada do cliente", "Cada etapa da venda, <em>com o material certo.</em>",
-      "Escolha a trilha e a etapa para ver o objetivo, os critérios de passagem e os documentos oficiais, sempre na versão mais recente.",
+    return abertura("O material certo para cada etapa da venda",
+      "Escolha a trilha e a etapa para ver o objetivo, quando o lead entra e sai dela e os documentos oficiais.",
       filtros + lista) + detalhe;
   }
 
@@ -114,12 +113,11 @@
     const arq = caminhoDoCloser(doc, doc.arquivo);
     const nomeArq = doc.arquivo.split("/").pop();
     const unico = !doc.arquivo.endsWith("index.html");
-    const capitais = doc.trilhas.includes("capital") && !doc.trilhas.includes("escola");
     const aviso = closer() && doc.personalizavel && doc.pdf
       ? `<div class="alerta">O PDF usa os links padrão. Para rastrear as suas vendas, envie o HTML ou os links abaixo.</div>` : "";
     const desatualizado = doc.capa && !doc.impresso_em_dia
       ? `<div class="alerta">PDF e miniatura são de uma versão anterior. Gere de novo com scripts/imprimir.py.</div>` : "";
-    return `<article class="doc ${capitais ? "doc--capital" : ""}">
+    return `<article class="doc">
       <a class="doc__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}</a>
       <div class="doc__corpo">
         <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
@@ -151,7 +149,7 @@
       : closers.length
         ? "Escolha o seu nome no topo para que links, QR Codes e HTML saiam com a sua identificação (utm_content)."
         : "Para links por closer, cadastre o time em fonte/closers.yml.";
-    return abertura("Biblioteca", "Todos os materiais, <em>sempre na última versão.</em>", texto) +
+    return abertura("Materiais para enviar ao cliente", texto) +
       `<section class="secao"><div class="docs">${documentos.map(cartaoDoc).join("")}</div></section>`;
   }
 
@@ -167,8 +165,8 @@
 
   function telaFatos() {
     const busca = `<div class="busca"><input id="busca" type="search" placeholder="Busque um fato: taxa, prazo, CNPJ, link, plano…" value="${esc(estado.busca)}" aria-label="Buscar fatos"><span id="contagem"></span></div>`;
-    return abertura("Base de fatos", "Um fato, <em>um único lugar.</em>",
-      "Tudo o que os documentos citam (taxas, prazos, valores mínimos, links, CNPJs e avisos) vem daqui. Mudou na fonte, mudou em todos os documentos.", busca) +
+    return abertura("Taxas, prazos, links e avisos oficiais",
+      "Cada fato que os documentos citam está escrito uma vez na fonte. Quando alguém edita a fonte, o build atualiza todos os documentos que usam aquele fato.", busca) +
       `<div id="lista-fatos"></div>`;
   }
 
@@ -186,14 +184,14 @@
       ${lista.map((f) => `<tr><td class="chave">${marcar(f.chave, termo)}</td><td class="valor">${marcar(f.valor, termo)}</td>
         <td class="usos">${f.usos.length ? `<div class="chips">${f.usos.map((id) => `<span class="chip">${esc(docPorId(id)?.nome || id)}</span>`).join("")}</div>` : '<span class="nada">só na base</span>'}</td>
         <td class="acao"><button class="btn" type="button" data-copiar="${esc(f.valor)}">Copiar</button></td></tr>`).join("")}
-      </tbody></table></section>`).join("") || `<p class="secao">Nada encontrado para “${esc(estado.busca)}”.</p>`;
+      </tbody></table></section>`).join("") || `<p class="secao">Nenhum fato com “${esc(estado.busca)}”. Tente um termo mais curto, como taxa, prazo, CNPJ ou o nome do produto.</p>`;
   }
 
   // ---------- Assistente
 
   function telaAssistente() {
-    return abertura("Inteligência compartilhada", "Pergunte ao Claude, <em>com a base oficial.</em>",
-      "A base de conhecimento é gerada a cada atualização da fonte: fatos, jornada, pontos em aberto e o texto de todos os documentos. O time inteiro consulta a mesma versão.") +
+    return abertura("Tire dúvidas com o Claude usando a base oficial",
+      "A base de conhecimento é gerada a cada atualização da fonte, com os fatos, a jornada, os pontos em aberto e o texto de todos os documentos. O time inteiro consulta a mesma versão.") +
       `<section class="secao"><ol class="passos">
         <li><span class="n">01</span><div><h3>Baixe a base de conhecimento</h3>
           <p>Arquivo único com tudo que o assistente precisa. Gerado em ${esc(new Date(estado.dados.gerado_em).toLocaleDateString("pt-BR"))}.</p>
@@ -204,11 +202,11 @@
           <button class="btn" type="button" id="copiar-prompt">Copiar instruções</button></div></li>
         <li><span class="n">03</span><div><h3>Pergunte</h3>
           <p>O assistente responde só com a base oficial, cita a chave de cada número e avisa quando o assunto está em aberto.</p>
-          <div class="exemplos">
-            <div class="card"><h3>Dúvida de produto</h3><p>“Qual a taxa mínima do crédito com garantia de imóvel e qual o aviso legal?”</p></div>
-            <div class="card"><h3>Material certo</h3><p>“O lead tem R$ 500 mil e quer viver de renda. O que eu envio e em que etapa?”</p></div>
-            <div class="card"><h3>Mensagem pronta</h3><p>“Escreva uma mensagem de WhatsApp apresentando o Guia da Escola para quem nunca investiu.”</p></div>
-          </div></div></li>
+          <ul class="exemplos">${[
+            "Qual a taxa mínima do crédito com garantia de imóvel e qual o aviso legal?",
+            "O lead tem R$ 500 mil e quer viver de renda. O que eu envio e em que etapa?",
+            "Escreva uma mensagem de WhatsApp apresentando o Guia da Escola para quem nunca investiu.",
+          ].map((p) => `<li><span>${esc(p)}</span><button class="btn" type="button" data-copiar="${esc(p)}" data-msg="Pergunta copiada">Copiar</button></li>`).join("")}</ul></div></li>
         <li><span class="n">04</span><div><h3>Mantenha atualizado</h3>
           <p>Quando a fonte mudar, baixe o CONHECIMENTO.md de novo e troque o anexo do Projeto. Quem usa o Claude Code no repositório tem a skill <code>closer-auvp</code>, que já lê a versão do repositório.</p></div></li>
       </ol></section>`;
@@ -251,7 +249,7 @@
   }
 
   function telaEmAberto() {
-    return abertura("Pontos em aberto", "O que ainda <em>não afirmar ao cliente.</em>",
+    return abertura("O que ainda não afirmar ao cliente",
       "Conflitos entre materiais que esperam decisão da liderança. Enquanto estiverem aqui, confirme antes de prometer.") +
       `<section class="secao md">${markdown(estado.dados.divergencias)}</section>`;
   }
@@ -272,7 +270,7 @@
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-copiar],[data-trilha],[data-etapa]");
     if (!b) return;
-    if (b.dataset.copiar !== undefined) return copiar(b.dataset.copiar, "Link copiado");
+    if (b.dataset.copiar !== undefined) return copiar(b.dataset.copiar, b.dataset.msg || "Copiado");
     if (b.dataset.trilha) { estado.trilha = b.dataset.trilha; render(); }
     if (b.dataset.etapa) { estado.etapa = b.dataset.etapa; render(); }
   });
@@ -285,7 +283,7 @@
     try {
       estado.dados = await fetch("dados.json", { cache: "no-cache" }).then((r) => r.json());
     } catch {
-      $("#conteudo").innerHTML = '<p class="carregando">Não foi possível carregar os dados da plataforma.</p>';
+      $("#conteudo").innerHTML = '<div class="carregando"><p>Os dados da plataforma não carregaram. Confira a conexão e tente de novo. Se continuar, a sessão pode ter expirado: entre de novo com a senha.</p><button class="btn btn--ouro" type="button" onclick="location.reload()">Tentar de novo</button></div>';
       return;
     }
     const { closers, gerado_em } = estado.dados;
@@ -294,7 +292,7 @@
       sel.insertAdjacentHTML("beforeend", closers.map((c) => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join(""));
       if (!closers.some((c) => c.id === closer())) localStorage.removeItem(CHAVE_CLOSER);
       sel.value = closer();
-      sel.onchange = () => { sel.value ? localStorage.setItem(CHAVE_CLOSER, sel.value) : localStorage.removeItem(CHAVE_CLOSER); render(); avisar(sel.value ? "Links personalizados" : "Sem personalização"); };
+      sel.onchange = () => { sel.value ? localStorage.setItem(CHAVE_CLOSER, sel.value) : localStorage.removeItem(CHAVE_CLOSER); render(); };
       $("#closer-caixa").hidden = false;
     } else {
       localStorage.removeItem(CHAVE_CLOSER);
