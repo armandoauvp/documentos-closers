@@ -167,7 +167,8 @@ mark{background:var(--ouro-claro);color:inherit;padding:0 1px}
 
 .rodape{max-width:var(--largura);margin:0 auto;padding:28px 24px 40px;display:flex;align-items:center;gap:16px;color:var(--z500);font-size:12px;border-top:1px solid var(--z200)}
 .rodape .logo{color:var(--z900);width:70px;height:14px}
-.rodape span:last-child{margin-left:auto}
+.rodape #gerado{margin-left:auto}
+.rodape .sair{color:var(--z600);font:700 12px var(--titulo);text-decoration:none;border-bottom:1px solid var(--z300)}
 
 .aviso-copia{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--z900);color:#fff;padding:10px 16px;font:600 13px var(--titulo);border-left:3px solid var(--ouro);z-index:50}
 

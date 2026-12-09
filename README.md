@@ -50,9 +50,9 @@ Na primeira vez, instale as dependências: `python -m pip install -r requirement
 
 ## Publicação na Vercel
 
-1. Importe o repositório na Vercel (Framework: Other). O `vercel.json` já define a instalação, o build (`python3 scripts/build.py`) e a pasta `site`.
-2. Em Settings > Environment Variables, crie `PLATAFORMA_SENHA` (obrigatória) e, se quiser, `PLATAFORMA_USUARIO` (padrão: `closer`). Sem a senha, o site responde bloqueado.
-3. O `middleware.js` pede usuário e senha em todas as páginas e arquivos.
+1. O projeto `central-closers-auvp` está ligado a este repositório: cada push na `main` publica em produção, e as outras branches geram uma prévia.
+2. Em Settings > Environment Variables fica `PLATAFORMA_SENHA`. Sem ela, o site responde bloqueado. Depois de trocar a senha, publique de novo (Deployments > Redeploy).
+3. O `middleware.js` mostra uma tela de entrada só com senha. Quem acerta fica conectado por 30 dias. Trocar a senha desconecta todo mundo, e o link "Sair" no rodapé encerra a sessão.
 
 ## Marcações nos templates
 
