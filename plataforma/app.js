@@ -284,8 +284,10 @@
     } else {
       localStorage.removeItem(CHAVE_CLOSER);
     }
-    // Sem a Vercel não há login (e /sair não existe): esconde o botão no servidor local
-    if (["localhost", "127.0.0.1"].includes(location.hostname)) $(".sair").hidden = true;
+    // Sem a Vercel não há login (e /sair não existe): no servidor local o botão só avisa
+    if (["localhost", "127.0.0.1"].includes(location.hostname)) {
+      $(".sair").onclick = (ev) => { ev.preventDefault(); avisar("Sair só funciona no site publicado, onde há senha."); };
+    }
     $("#gerado").textContent = `Atualizado em ${new Date(gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`;
     render();
   }
