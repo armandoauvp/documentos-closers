@@ -49,8 +49,9 @@ function telaEntrada(destino, erro = "", status = 200) {
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0D0D0F;color:#fff;font:400 15px/1.5 'Segoe UI',system-ui,sans-serif;padding:24px}
 .caixa{width:100%;max-width:380px;background:#17171B;border:1px solid #26262B;border-top:2px solid #EFBF4E;padding:36px 32px}
-.logo{display:block;width:110px;height:21px;background:#EFBF4E;-webkit-mask:url(/assets/logo-auvp.svg) no-repeat left/contain;mask:url(/assets/logo-auvp.svg) no-repeat left/contain}
-.sobre{margin:28px 0 8px;font:700 11px/1 'Anek Latin',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#EFBF4E}
+.logo{display:block;flex:none;width:110px;height:21px;background:#EFBF4E;-webkit-mask:url(/assets/logo-auvp.svg) no-repeat left/contain;mask:url(/assets/logo-auvp.svg) no-repeat left/contain}
+.cabeca{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:32px}
+.sobre{font:700 11px/1 'Anek Latin',sans-serif;text-align:right;letter-spacing:.2em;text-transform:uppercase;color:#EFBF4E}
 h1{margin:0 0 24px;font:700 26px/1.15 'Anek Latin',sans-serif}
 label{display:block;font:700 10px/1 'Anek Latin',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#A1A1AA;margin-bottom:8px}
 input{width:100%;padding:12px 14px;background:#0D0D0F;border:1px solid #3F3F46;color:#fff;font:inherit}
@@ -60,8 +61,7 @@ button:hover{background:#F5CF73}
 .erro{margin:0 0 16px;padding:10px 12px;border-left:2px solid #F87171;background:#2A1515;color:#FCA5A5;font-size:14px}
 </style></head><body>
 <form class="caixa" method="post" action="/entrar">
-<span class="logo" role="img" aria-label="AUVP"></span>
-<div class="sobre">Central dos Closers</div>
+<div class="cabeca"><span class="logo" role="img" aria-label="AUVP"></span><span class="sobre">Central dos Closers</span></div>
 <h1>Acesso do time comercial</h1>
 ${erro ? `<p class="erro" role="alert">${esc(erro)}</p>` : ""}
 <label for="senha">Senha</label>
