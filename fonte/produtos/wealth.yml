@@ -1,5 +1,9 @@
 nome: AUVP Wealth
 
+pagina:  # página do produto no site
+  url: https://auvpcapital.com.br/wealth
+  texto: /wealth
+
 cta:
   url: https://form.auvp.com.br/to/eDvFy404
 

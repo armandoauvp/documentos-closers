@@ -1,0 +1,307 @@
+// Central dos Closers AUVP. Lê dados.json (gerado por scripts/build.py) e monta as seções.
+(() => {
+  "use strict";
+
+  const $ = (sel, el = document) => el.querySelector(sel);
+  const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const CHAVE_CLOSER = "auvp-closer";
+  const estado = { dados: null, trilha: "todas", etapa: null, busca: "" };
+
+  // ---------- utilidades
+
+  function avisar(texto) {
+    const el = $("#aviso");
+    el.textContent = texto;
+    el.hidden = false;
+    clearTimeout(avisar.t);
+    avisar.t = setTimeout(() => (el.hidden = true), 2200);
+  }
+
+  async function copiar(texto, msg = "Copiado") {
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = texto;
+      document.body.append(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    avisar(msg);
+  }
+
+  const closer = () => localStorage.getItem(CHAVE_CLOSER) || "";
+
+  // Mesmas UTMs do documento + utm_content do closer, sem sobrescrever o que o link já tem
+  function urlDoCloser(link) {
+    const c = closer();
+    if (!c || link.sem_utm) return link.url;
+    const u = new URL(link.url);
+    if (!u.searchParams.has("utm_content")) u.searchParams.set("utm_content", c);
+    return u.toString();
+  }
+  const caminhoDoCloser = (doc, caminho) => (closer() && doc.personalizavel ? `c/${closer()}/${caminho}` : caminho);
+  const qrDoCloser = (link) => (closer() && !link.sem_utm ? `c/${closer()}/${link.qr}` : link.qr);
+
+  const trilhaChip = (t) => {
+    const nome = estado.dados.trilhas[t]?.nome || t;
+    return `<span class="chip chip--${esc(t)}">${esc(nome)}</span>`;
+  };
+  const etapaNome = (id) => {
+    const i = estado.dados.etapas.findIndex((e) => e.id === id);
+    return i < 0 ? id : `${String(i + 1).padStart(2, "0")} · ${estado.dados.etapas[i].nome}`;
+  };
+  const docPorId = (id) => estado.dados.documentos.find((d) => d.id === id);
+
+  function abertura(sobre, tituloHtml, texto, extra = "") {
+    return `<section class="abertura"><div class="abertura__in">
+      <div class="sobretitulo">${esc(sobre)}</div>
+      <h1>${tituloHtml}</h1>
+      ${texto ? `<p>${esc(texto)}</p>` : ""}${extra}
+    </div></section>`;
+  }
+
+  // ---------- Jornada
+
+  function telaJornada() {
+    const { etapas, trilhas, documentos } = estado.dados;
+    const visivel = (e) => estado.trilha === "todas" || e.trilhas.includes(estado.trilha);
+    if (!estado.etapa || !visivel(etapas.find((e) => e.id === estado.etapa))) {
+      estado.etapa = (etapas.find(visivel) || etapas[0]).id;
+    }
+    const docsDaTrilha = (e) => e.documentos.filter((id) => estado.trilha === "todas" || docPorId(id)?.trilhas.includes(estado.trilha));
+
+    const filtros = `<div class="filtros" role="group" aria-label="Trilha">
+      <button class="filtro" data-trilha="todas" aria-pressed="${estado.trilha === "todas"}">Todas as trilhas</button>
+      ${Object.entries(trilhas).map(([id, t]) => `<button class="filtro" data-trilha="${esc(id)}" aria-pressed="${estado.trilha === id}">${esc(t.nome)}</button>`).join("")}
+    </div>`;
+
+    const lista = `<ol class="etapas">${etapas.map((e, i) => {
+      const n = docsDaTrilha(e).length;
+      return `<li class="etapa ${visivel(e) ? "" : "apagada"}"><button type="button" data-etapa="${esc(e.id)}" aria-pressed="${e.id === estado.etapa}" ${visivel(e) ? "" : "disabled"}>
+        <span class="n">${String(i + 1).padStart(2, "0")}</span>
+        <span class="nome">${esc(e.nome)}</span>
+        <span class="qtd">${n ? `<b>${n}</b> documento${n > 1 ? "s" : ""}` : "sem documento"}${e.lacunas?.length ? ` · ${e.lacunas.length} lacuna${e.lacunas.length > 1 ? "s" : ""}` : ""}</span>
+      </button></li>`;
+    }).join("")}</ol>`;
+
+    const e = etapas.find((x) => x.id === estado.etapa);
+    const docs = docsDaTrilha(e).map(docPorId).filter(Boolean);
+    const detalhe = `
+      <section class="secao">
+        <div class="rotulo">Etapa ${esc(etapaNome(e.id).slice(0, 2))} · ${e.trilhas.map((t) => esc(trilhas[t].nome)).join(" e ")}</div>
+        <h2 style="font-size:30px;margin-top:10px">${esc(e.nome)}</h2>
+        <div class="detalhe">
+          <div class="criterio"><div class="rotulo">Objetivo</div><p>${esc(e.objetivo)}</p></div>
+          <div class="criterio"><div class="rotulo">Entra quando</div><p>${esc(e.entrada)}</p></div>
+          <div class="criterio"><div class="rotulo">Sai quando</div><p>${esc(e.saida)}</p></div>
+        </div>
+        ${e.dica ? `<div class="dica"><b>Como usar.</b> ${esc(e.dica)}</div>` : ""}
+      </section>
+      ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">Abra, baixe ou copie os links já com as suas UTMs.</p><div class="docs">${docs.map(cartaoDoc).join("")}</div></section>` : ""}
+      ${e.fatos?.length ? `<section class="secao"><h2>Regras e números que você usa aqui</h2><p class="sub">Sempre a versão oficial da fonte.</p><div class="fatos-etapa">${e.fatos.map((f) => `<div class="fato-chip"><code>${esc(f.chave)}</code><strong>${esc(f.valor)}</strong></div>`).join("")}</div></section>` : ""}
+      ${e.lacunas?.length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Lacunas da jornada: quando o documento chegar, ele entra aqui.</p><div class="lacunas">${e.lacunas.map((l) => `<div class="lacuna"><span class="rotulo">Lacuna</span><b>${esc(l)}</b></div>`).join("")}</div></section>` : ""}`;
+
+    return abertura("Jornada do cliente", "Cada etapa da venda, <em>com o material certo.</em>",
+      "Escolha a trilha e a etapa para ver o objetivo, os critérios de passagem e os documentos oficiais, sempre na versão mais recente.",
+      filtros + lista) + detalhe;
+  }
+
+  // ---------- Documentos
+
+  function cartaoDoc(doc) {
+    const arq = caminhoDoCloser(doc, doc.arquivo);
+    const nomeArq = doc.arquivo.split("/").pop();
+    const unico = !doc.arquivo.endsWith("index.html");
+    const capitais = doc.trilhas.includes("capital") && !doc.trilhas.includes("escola");
+    const aviso = closer() && doc.personalizavel && doc.pdf
+      ? `<div class="alerta">O PDF usa os links padrão. Para rastrear as suas vendas, envie o HTML ou os links abaixo.</div>` : "";
+    const desatualizado = doc.capa && !doc.impresso_em_dia
+      ? `<div class="alerta">PDF e miniatura são de uma versão anterior. Gere de novo com scripts/imprimir.py.</div>` : "";
+    return `<article class="doc ${capitais ? "doc--capital" : ""}">
+      <a class="doc__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}</a>
+      <div class="doc__corpo">
+        <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
+        <h3>${esc(doc.nome)}</h3>
+        ${doc.descricao ? `<p>${esc(doc.descricao)}</p>` : ""}
+        <p class="publico">Para: ${esc(doc.publico)}</p>
+        ${desatualizado}${aviso}
+        <div class="acoes">
+          <a class="btn btn--ouro" href="${esc(arq)}" target="_blank" rel="noopener">Abrir</a>
+          ${doc.pdf ? `<a class="btn" href="${esc(doc.pdf)}" download>Baixar PDF</a>` : ""}
+          ${unico ? `<a class="btn" href="${esc(arq)}" download="${esc(nomeArq)}">Baixar HTML</a>` : ""}
+        </div>
+      </div>
+      ${doc.links.length ? `<details><summary>Links e QR Codes (${doc.links.length})</summary><ul class="links">${doc.links.map((l) => {
+        const url = urlDoCloser(l);
+        return `<li><span class="r">${esc(l.rotulo)}</span><span class="bs">
+          <button class="btn" type="button" data-copiar="${esc(url)}">Copiar</button>
+          <a class="btn" href="${esc(qrDoCloser(l))}" download="qr-${esc(doc.id)}-${esc(l.chave)}.png">QR</a></span>
+          <span class="u">${esc(url)}</span></li>`;
+      }).join("")}</ul></details>` : ""}
+    </article>`;
+  }
+
+  function telaDocumentos() {
+    const { documentos, closers } = estado.dados;
+    const nome = closers.find((c) => c.id === closer())?.nome;
+    const texto = nome
+      ? `Personalizado para ${nome}: links, QR Codes e HTML saem com utm_content=${closer()}.`
+      : closers.length
+        ? "Escolha o seu nome no topo para que links, QR Codes e HTML saiam com a sua identificação (utm_content)."
+        : "Para links por closer, cadastre o time em fonte/closers.yml.";
+    return abertura("Biblioteca", "Todos os materiais, <em>sempre na última versão.</em>", texto) +
+      `<section class="secao"><div class="docs">${documentos.map(cartaoDoc).join("")}</div></section>`;
+  }
+
+  // ---------- Fatos
+
+  function marcar(texto, termo) {
+    const t = esc(texto);
+    if (!termo) return t;
+    const i = texto.toLowerCase().indexOf(termo);
+    if (i < 0) return t;
+    return esc(texto.slice(0, i)) + "<mark>" + esc(texto.slice(i, i + termo.length)) + "</mark>" + esc(texto.slice(i + termo.length));
+  }
+
+  function telaFatos() {
+    const busca = `<div class="busca"><input id="busca" type="search" placeholder="Busque um fato: taxa, prazo, CNPJ, link, plano…" value="${esc(estado.busca)}" aria-label="Buscar fatos"><span id="contagem"></span></div>`;
+    return abertura("Base de fatos", "Um fato, <em>um único lugar.</em>",
+      "Tudo o que os documentos citam (taxas, prazos, valores mínimos, links, CNPJs e avisos) vem daqui. Mudou na fonte, mudou em todos os documentos.", busca) +
+      `<div id="lista-fatos"></div>`;
+  }
+
+  function listarFatos() {
+    const alvo = $("#lista-fatos");
+    if (!alvo) return;
+    const termo = estado.busca.trim().toLowerCase();
+    const fatos = estado.dados.fatos.filter((f) => !termo || f.chave.toLowerCase().includes(termo) || f.valor.toLowerCase().includes(termo));
+    const grupos = {};
+    for (const f of fatos) (grupos[f.arquivo] ||= []).push(f);
+    $("#contagem").textContent = `${fatos.length} de ${estado.dados.fatos.length}`;
+    alvo.innerHTML = Object.entries(grupos).map(([arq, lista]) => `
+      <section class="grupo"><h2>${esc(lista[0].chave.split(".")[0])}<code>${esc(arq)}</code></h2>
+      <table class="tabela"><thead><tr><th>Chave</th><th>Valor</th><th>Usado em</th><th></th></tr></thead><tbody>
+      ${lista.map((f) => `<tr><td class="chave">${marcar(f.chave, termo)}</td><td class="valor">${marcar(f.valor, termo)}</td>
+        <td class="usos">${f.usos.length ? `<div class="chips">${f.usos.map((id) => `<span class="chip">${esc(docPorId(id)?.nome || id)}</span>`).join("")}</div>` : '<span class="nada">só na base</span>'}</td>
+        <td class="acao"><button class="btn" type="button" data-copiar="${esc(f.valor)}">Copiar</button></td></tr>`).join("")}
+      </tbody></table></section>`).join("") || `<p class="secao">Nada encontrado para “${esc(estado.busca)}”.</p>`;
+  }
+
+  // ---------- Assistente
+
+  function telaAssistente() {
+    return abertura("Inteligência compartilhada", "Pergunte ao Claude, <em>com a base oficial.</em>",
+      "A base de conhecimento é gerada a cada atualização da fonte: fatos, jornada, pontos em aberto e o texto de todos os documentos. O time inteiro consulta a mesma versão.") +
+      `<section class="secao"><ol class="passos">
+        <li><span class="n">01</span><div><h3>Baixe a base de conhecimento</h3>
+          <p>Arquivo único com tudo que o assistente precisa. Gerado em ${esc(new Date(estado.dados.gerado_em).toLocaleDateString("pt-BR"))}.</p>
+          <a class="btn btn--ouro" href="conhecimento.md" download="CONHECIMENTO.md">Baixar CONHECIMENTO.md</a></div></li>
+        <li><span class="n">02</span><div><h3>Crie um Projeto no claude.ai</h3>
+          <p>Em claude.ai, crie um Projeto (por exemplo, “Closers AUVP”), cole as instruções abaixo e anexe o CONHECIMENTO.md em Conhecimento do projeto.</p>
+          <pre class="prompt" id="prompt">Carregando…</pre>
+          <button class="btn" type="button" id="copiar-prompt">Copiar instruções</button></div></li>
+        <li><span class="n">03</span><div><h3>Pergunte</h3>
+          <p>O assistente responde só com a base oficial, cita a chave de cada número e avisa quando o assunto está em aberto.</p>
+          <div class="exemplos">
+            <div class="card"><h3>Dúvida de produto</h3><p>“Qual a taxa mínima do crédito com garantia de imóvel e qual o aviso legal?”</p></div>
+            <div class="card"><h3>Material certo</h3><p>“O lead tem R$ 500 mil e quer viver de renda. O que eu envio e em que etapa?”</p></div>
+            <div class="card"><h3>Mensagem pronta</h3><p>“Escreva uma mensagem de WhatsApp apresentando o Guia da Escola para quem nunca investiu.”</p></div>
+          </div></div></li>
+        <li><span class="n">04</span><div><h3>Mantenha atualizado</h3>
+          <p>Quando a fonte mudar, baixe o CONHECIMENTO.md de novo e troque o anexo do Projeto. Quem usa o Claude Code no repositório tem a skill <code>closer-auvp</code>, que já lê a versão do repositório.</p></div></li>
+      </ol></section>`;
+  }
+
+  async function carregarPrompt() {
+    const el = $("#prompt");
+    if (!el) return;
+    const txt = await fetch("prompt.md", { cache: "no-cache" }).then((r) => r.text());
+    const instrucoes = txt.split(/\n---\n/).slice(1).join("\n---\n").trim() || txt;
+    el.textContent = instrucoes;
+    $("#copiar-prompt").onclick = () => copiar(instrucoes, "Instruções copiadas");
+  }
+
+  // ---------- Em aberto (markdown simples: títulos, parágrafos, tabelas, `código` e **negrito**)
+
+  function inline(t) {
+    return esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>");
+  }
+
+  function markdown(md) {
+    const out = [];
+    const linhas = md.split(/\r?\n/);
+    for (let i = 0; i < linhas.length; i++) {
+      const l = linhas[i];
+      if (/^#\s/.test(l)) continue; // o título vai na abertura
+      if (/^##\s/.test(l)) { out.push(`<h2>${inline(l.replace(/^##\s/, ""))}</h2>`); continue; }
+      if (/^\|/.test(l)) {
+        const bloco = [];
+        while (i < linhas.length && /^\|/.test(linhas[i])) bloco.push(linhas[i++]);
+        i--;
+        const cel = (x) => x.replace(/^\||\|$/g, "").split("|").map((c) => c.trim());
+        const [cab, , ...corpo] = bloco;
+        out.push(`<table><thead><tr>${cel(cab).map((c) => `<th>${inline(c)}</th>`).join("")}</tr></thead><tbody>${corpo.map((r) => `<tr>${cel(r).map((c) => `<td>${inline(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`);
+        continue;
+      }
+      if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+    }
+    return out.join("");
+  }
+
+  function telaEmAberto() {
+    return abertura("Pontos em aberto", "O que ainda <em>não afirmar ao cliente.</em>",
+      "Conflitos entre materiais que esperam decisão da liderança. Enquanto estiverem aqui, confirme antes de prometer.") +
+      `<section class="secao md">${markdown(estado.dados.divergencias)}</section>`;
+  }
+
+  // ---------- roteamento
+
+  const TELAS = { jornada: telaJornada, documentos: telaDocumentos, fatos: telaFatos, assistente: telaAssistente, "em-aberto": telaEmAberto };
+
+  function render() {
+    const aba = (location.hash.slice(1) || "jornada").split("/")[0];
+    const tela = TELAS[aba] ? aba : "jornada";
+    document.querySelectorAll(".abas a").forEach((a) => (a.dataset.aba === tela ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+    $("#conteudo").innerHTML = TELAS[tela]();
+    if (tela === "fatos") listarFatos();
+    if (tela === "assistente") carregarPrompt();
+  }
+
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-copiar],[data-trilha],[data-etapa]");
+    if (!b) return;
+    if (b.dataset.copiar !== undefined) return copiar(b.dataset.copiar, "Link copiado");
+    if (b.dataset.trilha) { estado.trilha = b.dataset.trilha; render(); }
+    if (b.dataset.etapa) { estado.etapa = b.dataset.etapa; render(); }
+  });
+  document.addEventListener("input", (ev) => {
+    if (ev.target.id === "busca") { estado.busca = ev.target.value; listarFatos(); }
+  });
+  window.addEventListener("hashchange", render);
+
+  async function iniciar() {
+    try {
+      estado.dados = await fetch("dados.json", { cache: "no-cache" }).then((r) => r.json());
+    } catch {
+      $("#conteudo").innerHTML = '<p class="carregando">Não foi possível carregar os dados da plataforma.</p>';
+      return;
+    }
+    const { closers, gerado_em } = estado.dados;
+    if (closers.length) {
+      const sel = $("#closer");
+      sel.insertAdjacentHTML("beforeend", closers.map((c) => `<option value="${esc(c.id)}">${esc(c.nome)}</option>`).join(""));
+      if (!closers.some((c) => c.id === closer())) localStorage.removeItem(CHAVE_CLOSER);
+      sel.value = closer();
+      sel.onchange = () => { sel.value ? localStorage.setItem(CHAVE_CLOSER, sel.value) : localStorage.removeItem(CHAVE_CLOSER); render(); avisar(sel.value ? "Links personalizados" : "Sem personalização"); };
+      $("#closer-caixa").hidden = false;
+    } else {
+      localStorage.removeItem(CHAVE_CLOSER);
+    }
+    $("#gerado").textContent = `Atualizado em ${new Date(gerado_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`;
+    render();
+  }
+
+  iniciar();
+})();

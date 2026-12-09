@@ -1,0 +1,16 @@
+{
+ "guia-escola": {
+  "hash": "291e7002ef42a873cd9226cc61e04a12c35ae721ce1439b46beed30fdcdd9ecf",
+  "capa": "guia-escola.jpg",
+  "pdf": "guia-escola.pdf"
+ },
+ "laminas": {
+  "hash": "aced05456508e9878fec1c32c6135ff354534b086de805c61f574631e04213e2",
+  "capa": "laminas.jpg",
+  "pdf": "laminas.pdf"
+ },
+ "onboarding": {
+  "hash": "46205370277ca6371d18992af3d529c259565c002b0ed7ab99f84d0651f4a912",
+  "capa": "onboarding.jpg"
+ }
+}

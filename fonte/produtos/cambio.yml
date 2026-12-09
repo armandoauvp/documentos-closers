@@ -1,5 +1,9 @@
 nome: AUVP Câmbio
 
+pagina:  # página do produto no site
+  url: https://auvpcapital.com.br/cambio
+  texto: /cambio
+
 cta:
   url: https://auvpcapital.com.br/cambio/
   texto: auvpcapital.com.br/cambio

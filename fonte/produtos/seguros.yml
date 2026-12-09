@@ -1,5 +1,9 @@
 nome: AUVP Seguros
 
+pagina:  # página do produto no site
+  url: https://auvpcapital.com.br/seguros/
+  texto: /seguros
+
 cta:
   url: https://form.auvp.com.br/seguros
 

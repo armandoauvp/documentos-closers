@@ -1,0 +1,12 @@
+# Closers do time. Cada um ganha, na plataforma, versões dos documentos e QR Codes
+# com utm_content=<id>, para saber de qual closer veio cada conversão.
+#
+# id: só letras minúsculas, números e hífen (vai na URL). Nunca mude o id de quem já usa:
+#     os links antigos continuam com o id antigo.
+#
+# Exemplo:
+# lista:
+#   - {id: maria-souza, nome: Maria Souza}
+#   - {id: joao-lima, nome: João Lima}
+
+lista: []

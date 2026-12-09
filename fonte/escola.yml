@@ -1,4 +1,4 @@
-# AUVP Escola: o que o aluno recebe depois de comprar (usado no onboarding).
+# AUVP Escola: o treinamento, o que o aluno recebe e os números da AUVP (guia da Escola e onboarding).
 
 duracao: 1 ano
 
@@ -14,3 +14,45 @@ links:
   diagrama_cerrado: https://ferramentas.auvp.com.br/home
   analitica: https://analitica.auvp.com.br/
   apresente_se: https://comunidade.auvp.com.br/topic/8-apresente-se/  # post "Apresente-se" do Raul
+  modulos_avancados: https://www.auvp.com.br/#modulos-avancados
+  metodologia: https://www.auvp.com.br/#auvp-methodology-section
+  lives:
+    url: https://comunidade.auvp.com.br/lives/
+    texto: comunidade.auvp.com.br
+
+site:
+  url: https://www.auvp.com.br/
+  texto: auvp.com.br
+
+whatsapp_vendas:  # botão "Quero fazer parte da AUVP" do guia
+  url: https://wa.me/556234139882?text=Conferi%20a%20apresenta%C3%A7%C3%A3o%20da%20AUVP%20Escola%20e%20quero%20saber%20como%20fazer%20parte%21
+  sem_utm: true
+
+numeros:  # AUVP em números
+  clientes_ativos: +60 mil
+  investidores_formados: +55 mil
+  contas_abertas: +100 mil
+  comunidade: 40 mil   # "40 mil investidores" na comunidade
+
+aulas_total: 100   # usado como "+100 aulas" e "Mais de 100 aulas"
+
+modulos:  # treinamento principal: quantidade de aulas (e extras) por módulo
+  preparando_seu_cerebro: {aulas: 9, extras: 2}
+  organize_seus_gastos: {aulas: 6, extras: 0}
+  renda_fixa: {aulas: 18, extras: 2}
+  renda_variavel: {aulas: 26, extras: 2}
+  reserva_de_valor: {aulas: 7, extras: 1}
+  investindo_no_exterior: {aulas: 12, extras: 0}
+  o_comeco: {aulas: 4, extras: 0}
+
+modulos_avancados:  # quantidade de aulas
+  analise_de_setores: 13
+  geopolitica: 16
+  indicadores: 22
+  imposto_de_renda: 12
+
+ferramentas:  # nomes como aparecem no guia da Escola
+  piar: Plataforma PIAR
+  diagrama_cerrado: Diagrama do Cerrado
+  orcamento: Orçamento Doméstico
+  analitica: AUVP Analítica

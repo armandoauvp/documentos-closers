@@ -1,17 +1,21 @@
-"""Gera os documentos finais (dist/) a partir da fonte única (fonte/) e dos templates (documentos/).
+"""Gera a plataforma dos closers (site/) a partir da fonte única (fonte/), dos templates (documentos/)
+e da jornada (jornada.yml).
 
 Uso:
-  python scripts/build.py            gera dist/ e mostra os avisos do verificador
-  python scripts/build.py --checar   só verifica; falha se dist/ estiver desatualizado
+  python scripts/build.py            gera site/, jornada.md e conhecimento/ e mostra os avisos
+  python scripts/build.py --checar   só verifica; falha se jornada.md ou conhecimento/ estiverem
+                                     desatualizados, e avisa se os PDFs de impressos/ estiverem
 
 Marcações aceitas nos templates (ver README):
   {{ credito.taxa_minima }}             texto da fonte
   {{ link credito.cta }}                URL da fonte + UTMs do documento
   {{ qr credito.cta }}                  QR Code (PNG em base64) do mesmo link
   {{ arquivo assets/logo.png }}         arquivo embutido em base64 (data URI)
+  {{ svg assets/logo.svg }}             conteúdo do SVG direto no HTML (herda a cor do texto)
 """
 import argparse
 import base64
+import hashlib
 import html
 import io
 import json
@@ -19,6 +23,7 @@ import mimetypes
 import re
 import shutil
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -30,14 +35,29 @@ except ImportError:
 
 RAIZ = Path(__file__).resolve().parent.parent
 FONTE = RAIZ / "fonte"
-DIST = RAIZ / "dist"
-MARCA = re.compile(r"\{\{\s*(?:(link|qr|arquivo)\s+)?([^\s{}]+)\s*\}\}")
+SITE = RAIZ / "site"
+PLATAFORMA = RAIZ / "plataforma"
+IMPRESSOS = RAIZ / "impressos"
+CONHECIMENTO = RAIZ / "conhecimento"
+MARCA = re.compile(r"\{\{\s*(?:(link|qr|arquivo|svg)\s+)?([^\s{}]+)\s*\}\}")
+ID_CLOSER = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 mimetypes.add_type("font/woff2", ".woff2")
+
+ROTULOS = {  # nome legível do último trecho da chave de um link
+    "cta": "Botão principal", "pagina": "Página do produto", "site": "Site", "saiba_mais": "Saiba mais",
+    "abertura_conta": "Abertura de conta", "pagina_planos": "Página de planos",
+    "whatsapp_vendas": "WhatsApp de vendas", "minha_auvp": "Minha AUVP", "aulas": "Plataforma de aulas",
+    "comunidade": "Comunidade", "minhas_financas": "Minhas Finanças", "diagrama_cerrado": "Diagrama do Cerrado",
+    "analitica": "Analítica", "apresente_se": "Tópico Apresente-se", "modulos_avancados": "Módulos avançados",
+    "metodologia": "Metodologia", "lives": "Lives",
+}
 
 
 class ErroBuild(Exception):
     pass
 
+
+# ---------------------------------------------------------------- fonte e catálogo
 
 def carregar_fonte():
     """Cada .yml de fonte/ vira uma chave com o nome do arquivo (credito.yml -> credito)."""
@@ -47,8 +67,12 @@ def carregar_fonte():
         if chave in dados:
             raise ErroBuild(f"Dois arquivos com o mesmo nome na fonte: {origem[chave]} e {arq}")
         dados[chave] = yaml.safe_load(arq.read_text(encoding="utf-8")) or {}
-        origem[chave] = arq.relative_to(RAIZ)
-    return dados
+        origem[chave] = arq.relative_to(RAIZ).as_posix()
+    return dados, origem
+
+
+def carregar_yaml(nome):
+    return yaml.safe_load((RAIZ / nome).read_text(encoding="utf-8"))
 
 
 def buscar(dados, caminho):
@@ -59,6 +83,29 @@ def buscar(dados, caminho):
         atual = atual[parte]
     return atual
 
+
+def valor_legivel(valor):
+    """Texto de um fato para exibir: links mostram a URL; listas, os itens separados por vírgula."""
+    if isinstance(valor, dict) and "url" in valor:
+        return valor["url"]
+    if isinstance(valor, list):
+        return ", ".join(str(x) for x in valor)
+    return str(valor)
+
+
+def closers_validos(dados):
+    lista = (dados.get("closers") or {}).get("lista") or []
+    ids = set()
+    for c in lista:
+        if not isinstance(c, dict) or not ID_CLOSER.match(str(c.get("id", ""))) or not c.get("nome"):
+            raise ErroBuild(f"fonte/closers.yml: closer inválido {c!r} (precisa de id em minúsculas-com-hífen e nome)")
+        if c["id"] in ids:
+            raise ErroBuild(f"fonte/closers.yml: id repetido {c['id']}")
+        ids.add(c["id"])
+    return lista
+
+
+# ---------------------------------------------------------------- renderização
 
 def com_utm(url, utm):
     """Acrescenta as UTMs do documento sem sobrescrever parâmetros que o link já tenha."""
@@ -71,10 +118,19 @@ def com_utm(url, utm):
     return urlunsplit(p._replace(query=urlencode(params)))
 
 
-def qr_data_uri(texto):
+def url_do_link(valor, utm):
+    url = valor.get("url") if isinstance(valor, dict) else valor
+    if not isinstance(url, str) or not url.startswith("http"):
+        return None
+    if isinstance(valor, dict) and valor.get("sem_utm"):
+        return url
+    return com_utm(url, utm)
+
+
+def qr_png(texto):
     buf = io.BytesIO()
     segno.make(texto, error="m", boost_error=False).save(buf, kind="png", scale=12, border=2)
-    return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode()
+    return buf.getvalue()
 
 
 def escapar(valor, extensao):
@@ -91,11 +147,13 @@ def renderizar(template, pasta_doc, dados, utm, extensao, nome_arq):
     def troca(m):
         tipo, alvo = m.group(1), m.group(2)
         linha = template.count("\n", 0, m.start()) + 1
-        if tipo == "arquivo":
+        if tipo in ("arquivo", "svg"):
             caminho = pasta_doc / alvo
             if not caminho.is_file():
                 erros.append(f"{nome_arq}:{linha}: arquivo não encontrado: {alvo}")
                 return m.group(0)
+            if tipo == "svg":
+                return caminho.read_text(encoding="utf-8").strip()
             mime = mimetypes.guess_type(caminho.name)[0] or "application/octet-stream"
             return f"data:{mime};base64," + base64.b64encode(caminho.read_bytes()).decode()
         try:
@@ -104,12 +162,13 @@ def renderizar(template, pasta_doc, dados, utm, extensao, nome_arq):
             erros.append(f"{nome_arq}:{linha}: chave inexistente na fonte: {alvo}")
             return m.group(0)
         if tipo in ("link", "qr"):
-            url = valor.get("url") if isinstance(valor, dict) else valor
-            if not isinstance(url, str) or not url.startswith("http"):
+            url = url_do_link(valor, utm)
+            if not url:
                 erros.append(f"{nome_arq}:{linha}: {alvo} não é um link")
                 return m.group(0)
-            url = com_utm(url, utm)
-            return qr_data_uri(url) if tipo == "qr" else escapar(url, extensao)
+            if tipo == "qr":
+                return "data:image/png;base64," + base64.b64encode(qr_png(url)).decode()
+            return escapar(url, extensao)
         if isinstance(valor, (dict, list)):
             erros.append(f"{nome_arq}:{linha}: {alvo} é um grupo; use uma das chaves dentro dele")
             return m.group(0)
@@ -118,20 +177,25 @@ def renderizar(template, pasta_doc, dados, utm, extensao, nome_arq):
     return MARCA.sub(troca, template), erros
 
 
-def fatos_com_numero(dados, prefixo=""):
-    """Valores da fonte que têm dígito (taxas, prazos, CNPJs, valores, links)."""
+def fatos_folha(dados, prefixo=""):
+    """Todos os valores simples da fonte, com a chave completa (credito.garantia_imovel.taxa_media)."""
     if isinstance(dados, dict):
         for k, v in dados.items():
-            yield from fatos_com_numero(v, f"{prefixo}{k}." if prefixo or k else k)
-    elif isinstance(dados, str) and re.search(r"\d", dados) and len(dados) >= 3:
-        yield prefixo.rstrip("."), dados
+            yield from fatos_folha(v, f"{prefixo}{k}.")
+    elif isinstance(dados, list):
+        if all(not isinstance(x, (dict, list)) for x in dados):
+            yield prefixo.rstrip("."), ", ".join(str(x) for x in dados)
+    elif dados is not None:
+        yield prefixo.rstrip("."), str(dados)
 
 
 def verificar_valores_fixos(template, dados, nome_arq):
-    """Acusa valores da fonte escritos direto no template, em vez da marcação {{ }}."""
+    """Acusa valores da fonte com número escritos direto no template, em vez da marcação {{ }}."""
     avisos = []
     sem_marcas = MARCA.sub("", template)
-    for chave, valor in fatos_com_numero(dados):
+    for chave, valor in fatos_folha({k: v for k, v in dados.items() if k != "closers"}):
+        if not re.search(r"\d", valor) or len(valor) < 3 or valor.isdigit():
+            continue
         for forma in {valor, html.escape(valor, quote=False)}:
             pos = sem_marcas.find(forma)
             if pos >= 0:
@@ -153,66 +217,286 @@ def com_aviso_de_gerado(texto, extensao, origem):
     return texto
 
 
-def gerar(dados, destino):
-    catalogo = yaml.safe_load((RAIZ / "documentos.yml").read_text(encoding="utf-8"))
+def arquivo_principal(doc):
+    nome = doc["templates"][0]
+    return doc.get("renomear", {}).get(nome, nome)
+
+
+def gerar_documento(doc, dados, saida, utm):
+    """Gera um documento em saida/. Devolve (erros, avisos)."""
+    pasta = RAIZ / doc["pasta"]
     erros, avisos = [], []
-    for doc in catalogo["documentos"]:
-        pasta = RAIZ / doc["pasta"]
-        saida = destino / doc["id"]
-        templates = set(doc["templates"])
-        if doc.get("modo") == "site":
-            shutil.copytree(pasta, saida, ignore=shutil.ignore_patterns("README.md"))
-        for nome in templates:
-            arq = pasta / nome
-            texto = arq.read_text(encoding="utf-8")
-            rel = f"{doc['pasta']}/{nome}"
-            resultado, errs = renderizar(texto, arq.parent, dados, doc.get("utm"), arq.suffix, rel)
-            erros += errs
-            avisos += verificar_valores_fixos(texto, dados, rel)
-            resultado = com_aviso_de_gerado(resultado, arq.suffix, rel)
-            alvo = saida / doc.get("renomear", {}).get(nome, nome)
-            alvo.parent.mkdir(parents=True, exist_ok=True)
-            alvo.write_text(resultado, encoding="utf-8", newline="")
+    if doc.get("modo") == "site":
+        shutil.copytree(pasta, saida, ignore=shutil.ignore_patterns("README.md"), dirs_exist_ok=True)
+    for nome in doc["templates"]:
+        arq = pasta / nome
+        texto = arq.read_text(encoding="utf-8")
+        rel = f"{doc['pasta']}/{nome}"
+        resultado, errs = renderizar(texto, arq.parent, dados, utm, arq.suffix, rel)
+        erros += errs
+        avisos += verificar_valores_fixos(texto, dados, rel)
+        resultado = com_aviso_de_gerado(resultado, arq.suffix, rel)
+        alvo = saida / doc.get("renomear", {}).get(nome, nome)
+        alvo.parent.mkdir(parents=True, exist_ok=True)
+        alvo.write_text(resultado, encoding="utf-8", newline="")
     return erros, avisos
 
 
-def comparar(a, b):
-    arqs_a = {p.relative_to(a) for p in a.rglob("*") if p.is_file()}
-    arqs_b = {p.relative_to(b) for p in b.rglob("*") if p.is_file()} if b.exists() else set()
-    return sorted(str(p) for p in arqs_a ^ arqs_b) + sorted(
-        str(p) for p in arqs_a & arqs_b if (a / p).read_bytes() != (b / p).read_bytes()
-    )
+def marcas_do_documento(doc):
+    """(tipo, chave) de cada marcação de fonte nos templates do documento, na ordem em que aparecem."""
+    vistas = []
+    for nome in doc["templates"]:
+        for m in MARCA.finditer((RAIZ / doc["pasta"] / nome).read_text(encoding="utf-8")):
+            if m.group(1) in (None, "link", "qr") and (m.group(1), m.group(2)) not in vistas:
+                vistas.append((m.group(1), m.group(2)))
+    return vistas
+
+
+def rotulo_link(dados, chave):
+    partes = chave.split(".")
+    base = dados.get(partes[0], {})
+    dono = base.get("nome") if isinstance(base, dict) else None
+    ultimo = ROTULOS.get(partes[-1], partes[-1].replace("_", " ").capitalize())
+    return f"{dono or partes[0].capitalize()} · {ultimo}"
+
+
+def texto_puro(html_doc):
+    s = re.sub(r"<!--.*?-->", " ", html_doc, flags=re.S)
+    s = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", s, flags=re.S)
+    s = re.sub(r"<(br|/p|/div|/h\d|/li|/tr|section|/section)[^>]*>", "\n", s)
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = html.unescape(s)
+    s = re.sub(r"[ \t]+", " ", s)
+    return re.sub(r"\n\s*\n+", "\n", s).strip()
+
+
+def hash_pasta(pasta):
+    h = hashlib.sha256()
+    for p in sorted(x for x in pasta.rglob("*") if x.is_file()):
+        h.update(p.relative_to(pasta).as_posix().encode())
+        h.update(p.read_bytes())
+    return h.hexdigest()
+
+
+# ---------------------------------------------------------------- jornada e conhecimento
+
+def jornada_md(jornada, catalogo, dados):
+    docs = catalogo["documentos"]
+    linhas = [
+        "# Jornada do cliente AUVP e documentos de cada etapa",
+        "",
+        "> **Gerado a partir de `jornada.yml` e `documentos.yml`. Não edite aqui:** edite o YAML e rode `python scripts/build.py`.",
+        "> A mesma jornada aparece, navegável, na página inicial da plataforma.",
+        "",
+        "Toda etapa tem **objetivo**, **critério de entrada**, **critério de saída** e os **documentos** dela.",
+        "As lacunas são documentos que ainda não existem: quando o material chegar, cadastre no `documentos.yml`.",
+        "",
+        "## Trilhas",
+        "",
+    ]
+    for t in jornada["trilhas"].values():
+        linhas.append(f"- **{t['nome']}**: {t['descricao']}")
+    linhas += ["", "```", " → ".join(f"{i + 1}. {e['nome']}" for i, e in enumerate(jornada["etapas"])), "```", ""]
+    for e in jornada["etapas"]:
+        dd = [d for d in docs if e["id"] in d.get("etapas", [])]
+        linhas += [f"## {e['nome']}", "", "| | |", "|---|---|",
+                   f"| Trilhas | {', '.join(jornada['trilhas'][t]['nome'] for t in e['trilhas'])} |",
+                   f"| Objetivo | {e['objetivo']} |", f"| Entrada | {e['entrada']} |", f"| Saída | {e['saida']} |"]
+        if dd:
+            linhas.append(f"| Documentos | {' · '.join(d['nome'] for d in dd)} |")
+        if e.get("lacunas"):
+            linhas.append(f"| Lacunas | {', '.join(e['lacunas'])} |")
+        if e.get("fatos"):
+            linhas.append("| Regras na fonte | " + " · ".join(f"`{k}` = {valor_legivel(buscar(dados, k))}" for k in e["fatos"]) + " |")
+        if e.get("dica"):
+            linhas.append(f"| Como usar | {e['dica']} |")
+        linhas.append("")
+    linhas += [
+        "## Ao receber um documento novo",
+        "",
+        "1. Coloque o arquivo original em `originais/`.",
+        "2. Compare os fatos dele (taxas, prazos, links, CNPJs, avisos) com a `fonte/` e registre o que divergir em `divergencias.md`.",
+        "3. Crie a pasta em `documentos/<nome>/`, troque os fatos pelas marcações `{{ }}` e cadastre no `documentos.yml` com as etapas e a trilha.",
+        "4. Se o documento preencher uma lacuna, tire-a do `jornada.yml`.",
+        "5. Rode `python scripts/build.py` e, para PDF e miniatura, `python scripts/imprimir.py`.",
+        "",
+    ]
+    return "\n".join(linhas)
+
+
+def conhecimento_md(jornada, catalogo, dados, origem, textos, divergencias):
+    """Base de conhecimento para o Claude: tudo que o closer pode precisar, num arquivo só."""
+    gerado = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    l = [
+        "# Base de conhecimento dos closers AUVP",
+        "",
+        f"Gerada automaticamente em {gerado} a partir do repositório documentos-closers (fonte/, jornada.yml, documentos/).",
+        "Os fatos abaixo são a versão oficial e mais recente. Se algo aqui contradiz um documento antigo, vale o que está aqui.",
+        "",
+        "## 1. Fatos oficiais (fonte única)",
+        "",
+        "Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia_imovel.taxa_media` = arquivo `fonte/produtos/credito.yml`).",
+        "",
+    ]
+    for stem in sorted(dados):
+        if stem == "closers":
+            continue
+        l += [f"### {dados[stem].get('nome', stem) if isinstance(dados[stem], dict) else stem} (`{origem[stem]}`)", ""]
+        for chave, valor in fatos_folha(dados[stem], f"{stem}."):
+            l.append(f"- `{chave}` = {valor}")
+        l.append("")
+    l += ["## 2. Jornada do cliente", ""]
+    for i, e in enumerate(jornada["etapas"], 1):
+        docs = [d["nome"] for d in catalogo["documentos"] if e["id"] in d.get("etapas", [])]
+        l += [f"### Etapa {i}: {e['nome']} ({', '.join(jornada['trilhas'][t]['nome'] for t in e['trilhas'])})",
+              f"- Objetivo: {e['objetivo']}", f"- Entrada: {e['entrada']}", f"- Saída: {e['saida']}"]
+        if docs:
+            l.append(f"- Documentos: {'; '.join(docs)}")
+        if e.get("lacunas"):
+            l.append(f"- Ainda sem material: {', '.join(e['lacunas'])}")
+        if e.get("dica"):
+            l.append(f"- Como usar: {e['dica']}")
+        l.append("")
+    l += ["## 3. Pontos em aberto (não afirme ao cliente sem confirmar com a liderança)", "", divergencias.strip(), ""]
+    l += ["## 4. Texto completo dos documentos", "",
+          "Use para responder com as mesmas palavras dos materiais oficiais.", ""]
+    for d in catalogo["documentos"]:
+        l += [f"### {d['nome']}", f"Público: {d.get('publico', '')}. Etapas: {', '.join(d.get('etapas', []))}.", "",
+              "```text", textos[d["id"]], "```", ""]
+    return "\n".join(l)
+
+
+# ---------------------------------------------------------------- site
+
+def gerar_site(destino, dados, origem, catalogo, jornada, closers):
+    erros, avisos = [], []
+    docs_dir = destino / "docs"
+    usos, textos, documentos = {}, {}, []
+    manifesto = json.loads((IMPRESSOS / "manifesto.json").read_text(encoding="utf-8")) if (IMPRESSOS / "manifesto.json").exists() else {}
+
+    for doc in catalogo["documentos"]:
+        saida = docs_dir / doc["id"]
+        e, a = gerar_documento(doc, dados, saida, doc.get("utm"))
+        erros += e
+        avisos += a
+        if e:
+            continue
+        principal = saida / arquivo_principal(doc)
+        textos[doc["id"]] = texto_puro(principal.read_text(encoding="utf-8"))
+        marcas = marcas_do_documento(doc)
+        for _, chave in marcas:
+            usos.setdefault(chave, set()).add(doc["id"])
+        links = []
+        for chave in dict.fromkeys(c for t, c in marcas if t in ("link", "qr")):
+            valor = buscar(dados, chave)
+            url = url_do_link(valor, doc.get("utm"))
+            sem_utm = bool(isinstance(valor, dict) and valor.get("sem_utm"))
+            qr = f"qr/{doc['id']}/{chave}.png"
+            (destino / qr).parent.mkdir(parents=True, exist_ok=True)
+            (destino / qr).write_bytes(qr_png(url))
+            links.append({"chave": chave, "rotulo": rotulo_link(dados, chave), "url": url, "sem_utm": sem_utm, "qr": qr})
+        # versões por closer: mesmas UTMs do documento + utm_content=<closer>
+        if doc.get("utm"):
+            for c in closers:
+                utm_c = {**doc["utm"], "utm_content": c["id"]}
+                gerar_documento(doc, dados, destino / "c" / c["id"] / "docs" / doc["id"], utm_c)
+                for ln in links:
+                    if not ln["sem_utm"]:
+                        q = destino / "c" / c["id"] / ln["qr"]
+                        q.parent.mkdir(parents=True, exist_ok=True)
+                        q.write_bytes(qr_png(url_do_link(buscar(dados, ln["chave"]), utm_c)))
+        # PDF e miniatura gerados por scripts/imprimir.py
+        impresso = manifesto.get(doc["id"], {})
+        atual = hash_pasta(saida)
+        if impresso and impresso.get("hash") != atual:
+            avisos.append(f"impressos/{doc['id']}: PDF/miniatura desatualizados; rode python scripts/imprimir.py")
+        for chave_arq in ("pdf", "capa"):
+            if impresso.get(chave_arq) and (IMPRESSOS / impresso[chave_arq]).exists():
+                (destino / "impressos").mkdir(exist_ok=True)
+                shutil.copy2(IMPRESSOS / impresso[chave_arq], destino / "impressos" / impresso[chave_arq])
+        documentos.append({
+            "id": doc["id"], "nome": doc["nome"], "publico": doc.get("publico", ""),
+            "etapas": doc.get("etapas", []), "trilhas": doc.get("trilhas", []),
+            "descricao": doc.get("descricao", ""),
+            "arquivo": f"docs/{doc['id']}/{arquivo_principal(doc)}",
+            "personalizavel": bool(doc.get("utm")),
+            "pdf": f"impressos/{impresso['pdf']}" if impresso.get("pdf") else None,
+            "capa": f"impressos/{impresso['capa']}" if impresso.get("capa") else None,
+            "impresso_em_dia": bool(impresso) and impresso.get("hash") == atual,
+            "links": links,
+        })
+
+    fatos = [{"chave": k, "valor": v, "arquivo": origem[k.split(".")[0]], "usos": sorted(usos.get(k, []))}
+             for stem in sorted(dados) if stem != "closers" for k, v in fatos_folha(dados[stem], f"{stem}.")]
+    etapas = []
+    for e in jornada["etapas"]:
+        etapas.append({**e, "documentos": [d["id"] for d in catalogo["documentos"] if e["id"] in d.get("etapas", [])],
+                       "fatos": [{"chave": k, "valor": valor_legivel(buscar(dados, k))} for k in e.get("fatos", [])]})
+    divergencias = (RAIZ / "divergencias.md").read_text(encoding="utf-8")
+    pacote = {
+        "gerado_em": datetime.now(timezone.utc).isoformat(timespec="minutes"),
+        "trilhas": jornada["trilhas"], "etapas": etapas, "documentos": documentos,
+        "closers": [{"id": c["id"], "nome": c["nome"]} for c in closers],
+        "fatos": fatos, "divergencias": divergencias,
+    }
+    (destino / "dados.json").write_text(json.dumps(pacote, ensure_ascii=False, indent=1), encoding="utf-8")
+    shutil.copytree(PLATAFORMA, destino, dirs_exist_ok=True)
+    return erros, avisos, textos, divergencias
+
+
+# ---------------------------------------------------------------- principal
+
+def gerar_tudo(destino):
+    dados, origem = carregar_fonte()
+    closers = closers_validos(dados)
+    catalogo = carregar_yaml("documentos.yml")
+    jornada = carregar_yaml("jornada.yml")
+    erros, avisos, textos, divergencias = gerar_site(destino, dados, origem, catalogo, jornada, closers)
+    gerados = {}
+    if not erros:
+        gerados["jornada.md"] = jornada_md(jornada, catalogo, dados)
+        gerados["conhecimento/CONHECIMENTO.md"] = conhecimento_md(jornada, catalogo, dados, origem, textos, divergencias)
+        for nome in ("conhecimento.md",):
+            (destino / nome).write_text(gerados["conhecimento/CONHECIMENTO.md"], encoding="utf-8")
+        shutil.copy2(CONHECIMENTO / "PROMPT.md", destino / "prompt.md")
+    return erros, avisos, gerados
+
+
+def sem_data(texto):
+    return re.sub(r"Gerada automaticamente em \d{4}-\d{2}-\d{2}", "", texto)
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--checar", action="store_true", help="não grava; falha se dist/ estiver desatualizado")
+    ap.add_argument("--checar", action="store_true", help="não grava; falha se algo gerado estiver desatualizado")
     args = ap.parse_args()
-
-    try:
-        dados = carregar_fonte()
-    except (ErroBuild, yaml.YAMLError) as e:
-        sys.exit(f"Erro na fonte: {e}")
 
     temp = RAIZ / ".build-tmp"
     shutil.rmtree(temp, ignore_errors=True)
     try:
-        erros, avisos = gerar(dados, temp)
+        try:
+            erros, avisos, gerados = gerar_tudo(temp)
+        except (ErroBuild, yaml.YAMLError, KeyError) as e:
+            sys.exit(f"Erro: {e}")
         for a in avisos:
             print("AVISO", a)
         if erros:
             for e in erros:
                 print("ERRO ", e)
-            sys.exit(f"\n{len(erros)} erro(s). Nada foi gravado em dist/.")
+            sys.exit(f"\n{len(erros)} erro(s). Nada foi gravado.")
         if args.checar:
-            dif = comparar(temp, DIST)
-            if dif:
-                sys.exit("dist/ desatualizado. Rode python scripts/build.py. Diferenças: " + ", ".join(dif))
-            print("OK: dist/ está em dia com a fonte.")
-        else:
-            shutil.rmtree(DIST, ignore_errors=True)
-            shutil.copytree(temp, DIST)
-            print(f"OK: dist/ gerado. {len(avisos)} aviso(s).")
+            velhos = [n for n, t in gerados.items()
+                      if not (RAIZ / n).exists() or sem_data((RAIZ / n).read_text(encoding="utf-8")) != sem_data(t)]
+            if velhos:
+                sys.exit("Desatualizado: " + ", ".join(velhos) + ". Rode python scripts/build.py e faça o commit.")
+            print("OK: jornada.md e conhecimento/ estão em dia com a fonte.")
+            return
+        for nome, texto in gerados.items():
+            (RAIZ / nome).parent.mkdir(parents=True, exist_ok=True)
+            (RAIZ / nome).write_text(texto, encoding="utf-8", newline="\n")
+        shutil.rmtree(SITE, ignore_errors=True)
+        shutil.copytree(temp, SITE)
+        print(f"OK: site/ gerado, jornada.md e conhecimento/ atualizados. {len(avisos)} aviso(s).")
     finally:
         shutil.rmtree(temp, ignore_errors=True)
 

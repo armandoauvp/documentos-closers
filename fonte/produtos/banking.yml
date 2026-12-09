@@ -1,0 +1,7 @@
+nome: AUVP Banking   # conta com cartão próprio
+
+pagina:
+  url: https://www.auvp.com.br/#ecosys-highlight
+  texto: auvp.com.br
+
+cartoes: [Platinum, Black, Ultrablue, World Legend]   # mesma linha de cartões de consultoria.cartoes

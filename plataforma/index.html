@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Central dos Closers · AUVP</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topo">
+  <div class="topo__in">
+    <a class="marca" href="#jornada" aria-label="Central dos Closers AUVP"><span class="logo" aria-hidden="true"></span><span class="marca__nome">Central dos Closers</span></a>
+    <nav class="abas" aria-label="Seções">
+      <a href="#jornada" data-aba="jornada">Jornada</a>
+      <a href="#documentos" data-aba="documentos">Documentos</a>
+      <a href="#fatos" data-aba="fatos">Fatos</a>
+      <a href="#assistente" data-aba="assistente">Assistente</a>
+      <a href="#em-aberto" data-aba="em-aberto">Em aberto</a>
+    </nav>
+    <label class="closer" id="closer-caixa" hidden>
+      <span>Closer</span>
+      <select id="closer"><option value="">Sem personalização</option></select>
+    </label>
+  </div>
+</header>
+
+<main id="conteudo" aria-live="polite">
+  <p class="carregando">Carregando…</p>
+</main>
+
+<footer class="rodape">
+  <span class="logo" aria-hidden="true"></span>
+  <span id="gerado"></span>
+</footer>
+
+<div class="aviso-copia" id="aviso" role="status" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ site:
 ranking_btg:
   # Usado como "Top 1 no ranking do BTG Pactual por <periodo>" e "consultoria nº 1 do BTG Pactual por <periodo>"
   periodo: dois anos consecutivos
+  periodo_curto: 2º ano seguido   # mesma informação, na forma curta do guia da Escola
 
 cnpj:
   consultoria: 49.479.036/0001-99

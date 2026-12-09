@@ -1,0 +1,72 @@
+# Jornada do cliente AUVP: etapas, critérios e documentos de cada uma.
+# Fonte da página Jornada da plataforma e do jornada.md (gerado: não edite o .md).
+# Os documentos de cada etapa vêm do documentos.yml (campo etapas).
+#
+# Proposta para validar com o time comercial: as etapas 1, 2 e 4 foram desenhadas sem documento de referência.
+
+trilhas:
+  escola:
+    nome: AUVP Escola
+    descricao: Venda do treinamento. Termina no onboarding do aluno.
+  capital:
+    nome: AUVP Capital & Banking
+    descricao: Consultoria, crédito, câmbio, seguros, wealth e corporate. Também é o cross-sell para alunos.
+
+etapas:
+  - id: 1-primeiro-contato
+    nome: Primeiro contato
+    trilhas: [escola, capital]
+    objetivo: Fazer contato com o lead e marcar o diagnóstico.
+    entrada: Lead chega (formulário, indicação, evento, aluno da Escola).
+    saida: Diagnóstico agendado ou lead descartado.
+    lacunas: [Roteiro de abordagem, Modelos de mensagem]
+
+  - id: 2-diagnostico
+    nome: Diagnóstico
+    trilhas: [escola, capital]
+    objetivo: Entender perfil, patrimônio e objetivos, e definir qual produto faz sentido.
+    entrada: Diagnóstico agendado.
+    saida: Produto(s) indicado(s) e elegibilidade confirmada.
+    lacunas: [Roteiro de diagnóstico, Checklist de qualificação]
+    fatos:  # regras da fonte que o closer usa nesta etapa
+      - consultoria.patrimonio_minimo
+      - cambio.minimo_pessoa_fisica
+
+  - id: 3-apresentacao
+    nome: Apresentação
+    trilhas: [escola, capital]
+    objetivo: Mostrar a solução indicada, com números e próximos passos.
+    entrada: Produto definido no diagnóstico.
+    saida: Lead com interesse e proposta solicitada.
+    dica: >-
+      Escola: envie o Guia completo. Capital: envie só a lâmina do produto indicado,
+      ou a visão geral para quem quer o panorama.
+
+  - id: 4-fechamento
+    nome: Fechamento
+    trilhas: [escola, capital]
+    objetivo: Tratar objeções, formalizar e concluir a contratação.
+    entrada: Proposta solicitada.
+    saida: Contrato assinado ou conta aberta.
+    lacunas: [Proposta comercial, Banco de objeções, Passo a passo de contratação e abertura de conta]
+    fatos:
+      - consultoria.abertura_conta
+      - consultoria.planos.se_vira_ai.taxa_anual
+      - consultoria.planos.me_diz_o_que_fazer.taxa_anual
+      - consultoria.planos.resolve_ai.taxa
+
+  - id: 5-onboarding
+    nome: Onboarding
+    trilhas: [escola]
+    objetivo: Dar boas-vindas e ativar o aluno nas ferramentas da Escola.
+    entrada: Matrícula confirmada.
+    saida: Aluno acessou a Minha AUVP, viu o módulo de boas-vindas e sabe da live inaugural.
+    dica: A apresentação de onboarding é usada ao vivo, na chamada de boas-vindas. O Bloco 3 já apresenta a AUVP Capital.
+
+  - id: 6-relacionamento
+    nome: Relacionamento
+    trilhas: [escola, capital]
+    objetivo: Acompanhar o cliente e oferecer as outras soluções do ecossistema.
+    entrada: Cliente ativo.
+    saida: Novo produto contratado (cross-sell) ou renovação (AUVP Sempre).
+    lacunas: [Material de renovação AUVP Sempre]

@@ -1,10 +1,14 @@
 nome: AUVP Crédito
 
+pagina:  # página do produto no site
+  url: https://auvpcapital.com.br/credito
+  texto: /credito
+
 cta:
   url: https://simularcredito.auvpcapital.com.br/
   texto: simularcredito.auvpcapital.com.br
 
-instituicoes: mais de 20
+instituicoes: 20   # "mais de 20 instituições" (lâminas) e "Mais de 20 bancos" (guia)
 
 garantia_imovel:
   taxa_minima_ipca: 1,19%   # a.m. + IPCA

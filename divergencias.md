@@ -15,6 +15,11 @@ Depois da decisão, ajuste a `fonte/` (ou o template), rode o build e mova o ite
 | 6 | Dados de mercado sem data | Lâmina Crédito | Cheque especial 7,96% a.m. e empréstimo pessoal acima de 6% a.m. não têm fonte nem data. Definir a referência (ex.: Bacen, mês/ano) e de quanto em quanto tempo atualizar. |
 | 7 | Textos a confirmar | Onboarding (Bloco 2) | 5 descrições das ferramentas ainda estão marcadas como "a preencher" (sublinhado laranja, `class="todo"`). |
 | 8 | Imagens externas | Onboarding | Várias imagens vêm de sites de terceiros (remessaonline.com.br, pexels.com, eriadesign.github.io). Se saírem do ar, a apresentação fica sem imagem. Vale trazer para `assets/`. |
+| 9 | Nomes das ferramentas | Guia da Escola × Onboarding | O guia cita "Plataforma PIAR" e "Orçamento Doméstico". O onboarding fala em "Minhas Finanças" e "Analítica". São as mesmas ferramentas com nomes novos ou produtos diferentes? |
+| 10 | Ecossistema do guia | Guia da Escola × Lâminas | O guia inclui ETFs AUVP e a conta com cartão (Banking) e não cita **Corporate**. As lâminas têm Corporate e não falam de ETFs. Definir a lista oficial do ecossistema. |
+| 11 | Tamanho da comunidade | Guia da Escola | O guia diz "40 mil investidores" na comunidade e "+55 mil investidores formados" em outro trecho. Os dois números podem coexistir, mas convém confirmar se estão atualizados. |
+| 12 | Crédito: bancos ou instituições | Guia da Escola × Lâminas | O guia diz "mais de 20 bancos"; as lâminas, "mais de 20 instituições". A fonte guarda só o número (`credito.instituicoes`). Escolher o termo. |
+| 13 | UTMs no guia | Guia da Escola | O PDF original não tinha UTMs. A versão gerada usa `utm_source=guia_escola`. Confirmar com marketing se o nome está bom antes de distribuir. |
 
 ## Resolvidas
 

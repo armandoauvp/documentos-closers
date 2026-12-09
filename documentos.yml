@@ -1,19 +1,41 @@
-# Catálogo dos documentos. Cada um é gerado em dist/<id>/ por `python scripts/build.py`.
+# Catálogo dos documentos. Cada um é gerado em site/docs/<id>/ por `python scripts/build.py`.
 #
 # pasta      onde ficam o template e os arquivos do documento
-# templates  arquivos com marcações {{ }} que o build preenche com a fonte
-# modo       arquivo-unico: só os templates vão para dist/ (imagens embutidas)
-#            site: a pasta inteira vai para dist/ e os templates são preenchidos
-# utm        acrescentadas a todo {{ link }} e {{ qr }} do documento
-# etapas     etapas da jornada (ver jornada.md)
+# templates  arquivos com marcações {{ }} que o build preenche com a fonte (o primeiro é o que abre)
+# modo       arquivo-unico: só os templates vão para o site (imagens embutidas, abre sem internet)
+#            site: a pasta inteira vai para o site e os templates são preenchidos
+# utm        acrescentadas a todo {{ link }} e {{ qr }} do documento. Com utm, cada closer de
+#            fonte/closers.yml ganha a própria versão, com utm_content=<id do closer>
+# etapas     etapas da jornada (jornada.yml)
+# trilhas    escola e/ou capital (jornada.yml)
+# pdf        true para scripts/imprimir.py gerar o PDF
 
 documentos:
+  - id: guia-escola
+    nome: Guia completo da AUVP Escola
+    descricao: Guia de 10 páginas com o ecossistema, os números da AUVP, o cronograma, as ferramentas e a conta AUVP Capital.
+    etapas: [3-apresentacao]
+    trilhas: [escola]
+    publico: lead interessado na AUVP Escola, enviado pelo closer
+    pasta: documentos/guia-escola
+    modo: arquivo-unico
+    pdf: true
+    templates: [guia.html]
+    renomear: {guia.html: guia-auvp-escola.html}
+    utm:
+      utm_source: guia_escola
+      utm_medium: link
+      utm_campaign: organico
+
   - id: laminas
     nome: Lâminas de produto AUVP Capital
+    descricao: Visão geral das soluções e uma lâmina por produto (Consultoria, Crédito, Câmbio, Seguros, Wealth e Corporate), com QR Code.
     etapas: [3-apresentacao, 6-relacionamento]
+    trilhas: [capital]
     publico: lead em negociação, enviado pelo closer
     pasta: documentos/laminas
     modo: arquivo-unico
+    pdf: true
     templates: [laminas.html]
     renomear: {laminas.html: laminas-auvp.html}
     utm:
@@ -23,7 +45,9 @@ documentos:
 
   - id: onboarding
     nome: Apresentação de onboarding da AUVP Escola
+    descricao: Slides da chamada de boas-vindas, com acessos, ferramentas, lives, planos da AUVP Capital e próximos passos.
     etapas: [5-onboarding]
+    trilhas: [escola]
     publico: aluno recém-matriculado, na chamada de boas-vindas
     pasta: documentos/onboarding
     modo: site
