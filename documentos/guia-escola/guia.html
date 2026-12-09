@@ -123,7 +123,7 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
 .capital{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:12px}
 .capital .rotulo{display:block;padding-bottom:10px;border-bottom:1px solid var(--preto-3);color:var(--z400)}
 .capital ul{list-style:none;margin:0;padding:0}
-.capital li{display:grid;grid-template-columns:40px 1fr auto;gap:0;align-items:start;padding:10px 0;border-bottom:1px solid var(--preto-3)}
+.capital li{display:grid;grid-template-columns:40px 1fr auto;gap:0;align-items:start;padding:7px 0;border-bottom:1px solid var(--preto-3)}
 .capital li:last-child{border-bottom:0}
 .capital .ib{width:26px;height:26px;border:1px solid var(--preto-3);display:grid;place-items:center;color:var(--z400);margin-top:4px}
 .capital h4{font-size:14.4px;color:#fff}
@@ -267,9 +267,10 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
       <span class="rotulo">Banking</span>
       <ul>
         <li><span class="ib"><svg class="ico" viewBox="0 0 16 16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13M4 10h3"/></svg></span><a href="{{ link banking.pagina }}"><h4>Conta com cartão próprio</h4><p>Conta, cartão e atendimento 100% AUVP.*</p></a><a class="link-seta" href="{{ link banking.pagina }}">{{ banking.pagina.texto }} ↗</a></li>
-        <li><span class="ib"><svg class="ico" viewBox="0 0 16 16"><path d="M13 3 3 13"/><circle cx="4.5" cy="4.5" r="1.8"/><circle cx="11.5" cy="11.5" r="1.8"/></svg></span><a href="{{ link credito.pagina }}"><h4>Crédito</h4><p>Mais de {{ credito.instituicoes }} bancos, sem liquidar investimentos.</p></a><a class="link-seta" href="{{ link credito.pagina }}">{{ credito.pagina.texto }} ↗</a></li>
+        <li><span class="ib"><svg class="ico" viewBox="0 0 16 16"><path d="M13 3 3 13"/><circle cx="4.5" cy="4.5" r="1.8"/><circle cx="11.5" cy="11.5" r="1.8"/></svg></span><a href="{{ link credito.pagina }}"><h4>Crédito</h4><p>Mais de {{ credito.instituicoes }} instituições, sem liquidar investimentos.</p></a><a class="link-seta" href="{{ link credito.pagina }}">{{ credito.pagina.texto }} ↗</a></li>
         <li><span class="ib"><svg class="ico" viewBox="0 0 16 16"><path d="M2 5.5h11l-2.5-2.5M14 10.5H3l2.5 2.5"/></svg></span><a href="{{ link cambio.pagina }}"><h4>Câmbio</h4><p>Envie, receba ou invista no exterior.</p></a><a class="link-seta" href="{{ link cambio.pagina }}">{{ cambio.pagina.texto }} ↗</a></li>
         <li><span class="ib"><svg class="ico" viewBox="0 0 16 16"><path d="M8 1.5 2.5 3.5v4c0 3.5 2.5 6 5.5 7 3-1 5.5-3.5 5.5-7v-4L8 1.5Z"/><path d="m5.5 8 2 2 3-3.5"/></svg></span><a href="{{ link seguros.pagina }}"><h4>Seguros</h4><p>Cotação justa, sem viés de interesse.</p></a><a class="link-seta" href="{{ link seguros.pagina }}">{{ seguros.pagina.texto }} ↗</a></li>
+        <li><span class="ib"><svg class="ico" viewBox="0 0 16 16"><path d="M2 14.5V3.5l6-2v13M8 5.5l6 2v7M1 14.5h14M4.5 5.5v1M4.5 8.5v1M4.5 11.5v1M11 9.5v1M11 12v.5"/></svg></span><a href="{{ link corporate.pagina }}"><h4>Corporate</h4><p>Conta PJ para a sua empresa.</p></a><a class="link-seta" href="{{ link corporate.pagina }}">{{ corporate.pagina.texto }} ↗</a></li>
       </ul>
     </div>
   </div>

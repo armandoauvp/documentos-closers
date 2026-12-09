@@ -39,6 +39,18 @@
       ],
       img: "assets/img/wealth.jpg",
     },
+    {
+      t: "Corporate",
+      d: "A conta PJ da AUVP com o BTG Pactual: gestão financeira completa da sua empresa em um só lugar.",
+      topicos: ["Pix ilimitado e sem custo", "Folha de pagamento", "Integração com ERP"],
+      img: "assets/img/corporate.jpg",
+    },
+    {
+      t: "ETFs",
+      d: "Fundos de índice com metodologia própria, negociados na bolsa: {{ etfs.tickers }}. Taxas de administração de {{ etfs.taxas_faixa }}.",
+      topicos: ["Metodologias transparentes", "Compra e venda como uma ação"],
+      img: "assets/img/etfs.svg",
+    },
   ];
 
   const orbita = document.getElementById("eco-orbit");

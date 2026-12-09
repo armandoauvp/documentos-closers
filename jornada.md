@@ -34,7 +34,7 @@ As lacunas são documentos que ainda não existem: quando o material chegar, cad
 | Entrada | Diagnóstico agendado. |
 | Saída | Produto(s) indicado(s) e elegibilidade confirmada. |
 | Lacunas | Roteiro de diagnóstico, Checklist de qualificação |
-| Regras na fonte | `consultoria.patrimonio_minimo` = R$ 300 mil · `cambio.minimo_pessoa_fisica` = USD 5 mil |
+| Regras na fonte | `consultoria.planos.resolve_ai.patrimonio_minimo` = R$ 300 mil · `cambio.minimo_pessoa_fisica` = USD 5 mil |
 
 ## Apresentação
 

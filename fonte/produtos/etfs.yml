@@ -1,7 +1,38 @@
+# Fonte: LP oficial dos ETFs (repositório lp-etfs, js/data.js), dezembro/2026.
 nome: ETFs AUVP
 
 tickers: AUVP11, AUPO11, AREA11 e ABTC11
+taxas_faixa: 0,15% a 0,49% ao ano
 
 site:
   url: https://www.auvpetfs.com.br/
   texto: auvpetfs.com.br
+
+fundos:
+  auvp11:
+    ticker: AUVP11
+    categoria: Ações por fundamentos
+    taxa: 0,49% a.a.
+    indice: Índice Teva Ações Fundamentos (IAFD)
+    resumo: O primeiro ETF brasileiro 100% fundamentalista, inspirado na metodologia do Diagrama do Cerrado.
+  aupo11:
+    ticker: AUPO11
+    categoria: Renda fixa com liquidez
+    taxa: 0,15% a.a.
+    indice: Índice Teva ITBR Liquidez
+    resumo: Mais liquidez do que as caixinhas de bancos, com carteira de títulos do Tesouro indexados à Selic.
+  area11:
+    ticker: AREA11
+    categoria: Renda mensal atrelada ao IPCA
+    taxa: 0,30% a.a.
+    indice: Índice Teva ITBR IPCA Rendimento
+    resumo: O primeiro ETF de títulos públicos com pagamento de rendimentos mensais aos cotistas.
+  abtc11:
+    ticker: ABTC11
+    categoria: Bitcoin e renda fixa
+    taxa: 0,39% a.a.
+    indice: Índice Teva Bitcoin Fear Arbitrage
+    resumo: Combina Bitcoin e renda fixa e ajusta a alocação conforme o medo ou a ganância do mercado de criptoativos.
+
+aviso_resumo: ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura.
+aviso: Este material tem caráter exclusivamente informativo e não constitui oferta, recomendação ou solicitação de compra ou venda de qualquer ativo. ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura. Antes de investir, leia o regulamento e os documentos oficiais de cada fundo, disponíveis nas páginas dos ETFs no site do BTG Pactual.

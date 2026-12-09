@@ -29,13 +29,14 @@ documentos:
 
   - id: laminas
     nome: Lâminas de produto AUVP Capital
-    descricao: Visão geral das soluções e uma lâmina por produto (Consultoria, Crédito, Câmbio, Seguros, Wealth e Corporate), com QR Code.
+    descricao: Visão geral das soluções e uma lâmina por produto (Consultoria, Crédito, Câmbio, Seguros, Wealth, Corporate e ETFs), com QR Code. Cada lâmina também sai em arquivo e PDF próprios.
     etapas: [3-apresentacao, 6-relacionamento]
     trilhas: [capital]
     publico: lead em negociação, enviado pelo closer
     pasta: documentos/laminas
     modo: arquivo-unico
     pdf: true
+    partes: true  # um HTML e um PDF por lâmina, além do arquivo completo
     templates: [laminas.html]
     renomear: {laminas.html: laminas-auvp.html}
     utm:

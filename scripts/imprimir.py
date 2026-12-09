@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -47,10 +48,35 @@ def achar_navegador():
     sys.exit("Não achei Chrome nem Edge. Informe o caminho na variável de ambiente CHROME.")
 
 
-def rodar(navegador, perfil, *args):
+def rodar(navegador, perfil, alvo, *args, limite=240):
+    """Roda o navegador até `alvo` existir com tamanho estável e encerra o processo.
+
+    O Chrome/Edge headless às vezes grava o arquivo e não fecha (ou fecha antes de
+    terminar de gravar), então quem decide o fim é o arquivo, não o processo."""
+    alvo.unlink(missing_ok=True)
     cmd = [navegador, "--headless=new", "--disable-gpu", "--hide-scrollbars", f"--user-data-dir={perfil}",
            "--virtual-time-budget=8000", *args]
-    subprocess.run(cmd, check=True, capture_output=True, timeout=180)
+    proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    tamanho, estavel = -1, 0
+    try:
+        for _ in range(limite * 2):
+            time.sleep(0.5)
+            atual = alvo.stat().st_size if alvo.exists() else 0
+            estavel = estavel + 1 if atual and atual == tamanho else 0
+            tamanho = atual
+            if estavel >= 4:  # 2 s sem mudar de tamanho
+                return
+        sys.exit(f"O navegador não gerou {alvo.name} em {limite} s.")
+    finally:
+        if proc.poll() is None:
+            if os.name == "nt":
+                subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"], capture_output=True)
+            else:
+                proc.kill()
+            try:
+                proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                print(f"  aviso: o navegador não fechou depois de gerar {alvo.name}")
 
 
 def miniatura(origem, destino, pagina=0):
@@ -59,6 +85,24 @@ def miniatura(origem, destino, pagina=0):
         p = d[pagina]
         escala = LARGURA_CAPA / p.rect.width
         p.get_pixmap(matrix=pymupdf.Matrix(escala, escala)).save(destino, jpg_quality=82)
+
+
+def separar_partes(doc, saida, pdf):
+    """Uma página do PDF por lâmina, cada uma com o seu PDF e a sua miniatura."""
+    texto = (saida / build.arquivo_principal(doc)).read_text(encoding="utf-8")
+    partes = build.partes_do_html(texto)
+    item = {}
+    with pymupdf.open(pdf) as d:
+        if len(d) != len(partes):
+            sys.exit(f"{doc['id']}: o PDF tem {len(d)} páginas para {len(partes)} lâminas.")
+        for i, (id_parte, _, _, _) in enumerate(partes):
+            base = f"{doc['id']}-{id_parte}"
+            with pymupdf.open() as so:
+                so.insert_pdf(d, from_page=i, to_page=i)
+                so.save(build.IMPRESSOS / f"{base}.pdf", garbage=3, deflate=True)
+            miniatura(build.IMPRESSOS / f"{base}.pdf", build.IMPRESSOS / f"{base}.jpg")
+            item[id_parte] = {"pdf": f"{base}.pdf", "capa": f"{base}.jpg"}
+    return item
 
 
 def main():
@@ -73,7 +117,8 @@ def main():
     arq_manifesto = build.IMPRESSOS / "manifesto.json"
     manifesto = json.loads(arq_manifesto.read_text(encoding="utf-8")) if arq_manifesto.exists() else {}
 
-    with tempfile.TemporaryDirectory() as tmp:
+    # o navegador pode demorar a soltar o perfil; a sobra fica na pasta temporária do sistema
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp = Path(tmp)
         for doc in catalogo["documentos"]:
             saida = tmp / doc["id"]
@@ -91,20 +136,24 @@ def main():
             if doc.get("pdf"):
                 item["pdf"] = f"{doc['id']}.pdf"
                 pdf = build.IMPRESSOS / item["pdf"]
-                rodar(navegador, perfil, "--no-pdf-header-footer", f"--print-to-pdf={pdf}", url)
+                rodar(navegador, perfil, pdf, "--no-pdf-header-footer", f"--print-to-pdf={pdf}", url)
                 miniatura(pdf, capa)
+                if doc.get("partes"):
+                    item["partes"] = separar_partes(doc, saida, pdf)
             else:
                 png = tmp / f"{doc['id']}-tela.png"
-                rodar(navegador, perfil, "--window-size=1280,720", f"--screenshot={png}", url)
+                rodar(navegador, perfil, png, "--window-size=1280,720", f"--screenshot={png}", url)
                 miniatura(png, capa)
             manifesto[doc["id"]] = item
-            print(f"+ {doc['id']}: " + ", ".join(v for k, v in item.items() if k != "hash"))
+            print(f"+ {doc['id']}: " + ", ".join(v for k, v in item.items() if isinstance(v, str) and k != "hash")
+                  + (f" e {len(item['partes'])} lâminas" if item.get("partes") else ""))
 
     ids = {d["id"] for d in catalogo["documentos"]}
     for velho in set(manifesto) - ids:  # documento removido do catálogo
-        for k in ("pdf", "capa"):
-            if manifesto[velho].get(k):
-                (build.IMPRESSOS / manifesto[velho][k]).unlink(missing_ok=True)
+        arquivos = [manifesto[velho].get(k) for k in ("pdf", "capa")]
+        arquivos += [p.get(k) for p in manifesto[velho].get("partes", {}).values() for k in ("pdf", "capa")]
+        for arq in filter(None, arquivos):
+            (build.IMPRESSOS / arq).unlink(missing_ok=True)
         del manifesto[velho]
     arq_manifesto.write_text(json.dumps(manifesto, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print("OK: impressos/ atualizado. Rode python scripts/build.py para levar ao site.")

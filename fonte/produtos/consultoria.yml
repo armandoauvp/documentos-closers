@@ -5,7 +5,6 @@ cta:  # botão e QR Code "Agendar diagnóstico"
 saiba_mais:  # botão "Saiba mais" da lâmina geral
   url: https://auvpcapital.com.br/
 
-patrimonio_minimo: R$ 300 mil
 cartoes: Mastercard Platinum, Black, Ultrablue e World Legend
 
 abertura_conta:
@@ -31,3 +30,4 @@ planos:
     nome: Resolve Aí
     tipo: Consultoria completa
     taxa: Definida conforme o patrimônio orientado
+    patrimonio_minimo: R$ 300 mil  # só este plano tem mínimo

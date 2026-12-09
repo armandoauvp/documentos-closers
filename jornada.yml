@@ -29,7 +29,7 @@ etapas:
     saida: Produto(s) indicado(s) e elegibilidade confirmada.
     lacunas: [Roteiro de diagnóstico, Checklist de qualificação]
     fatos:  # regras da fonte que o closer usa nesta etapa
-      - consultoria.patrimonio_minimo
+      - consultoria.planos.resolve_ai.patrimonio_minimo
       - cambio.minimo_pessoa_fisica
 
   - id: 3-apresentacao

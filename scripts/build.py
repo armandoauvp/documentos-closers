@@ -23,6 +23,7 @@ import mimetypes
 import re
 import shutil
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
@@ -222,6 +223,32 @@ def arquivo_principal(doc):
     return doc.get("renomear", {}).get(nome, nome)
 
 
+PARTE = re.compile(r'<section class="lamina" id="([^"]+)" aria-label="([^"]+)"')
+
+
+def partes_do_html(texto):
+    """Lâminas de um arquivo único: [(id, nome, início, fim)], na ordem do arquivo (= ordem das páginas do PDF)."""
+    achados = list(PARTE.finditer(texto))
+    fim_corpo = texto.rindex("</body>")
+    return [(m.group(1), m.group(2), m.start(), achados[i + 1].start() if i + 1 < len(achados) else fim_corpo)
+            for i, m in enumerate(achados)]
+
+
+def nome_da_parte(doc, id_parte):
+    return Path(arquivo_principal(doc)).stem + "-" + id_parte + ".html"
+
+
+def gravar_partes(doc, texto, saida):
+    """Grava um HTML por lâmina, com o mesmo <head> e sem o índice de navegação."""
+    partes = partes_do_html(texto)
+    if not partes:
+        return
+    cabeca = re.sub(r'<nav class="indice".*?</nav>\s*', "", texto[:partes[0][2]], flags=re.S)
+    for id_parte, nome, ini, fim in partes:
+        html_parte = cabeca.replace("<title>", "<title>" + html.escape(nome) + " · ", 1) + texto[ini:fim] + "</body>\n</html>\n"
+        (saida / nome_da_parte(doc, id_parte)).write_text(html_parte, encoding="utf-8", newline="")
+
+
 def gerar_documento(doc, dados, saida, utm):
     """Gera um documento em saida/. Devolve (erros, avisos)."""
     pasta = RAIZ / doc["pasta"]
@@ -239,6 +266,8 @@ def gerar_documento(doc, dados, saida, utm):
         alvo = saida / doc.get("renomear", {}).get(nome, nome)
         alvo.parent.mkdir(parents=True, exist_ok=True)
         alvo.write_text(resultado, encoding="utf-8", newline="")
+        if doc.get("partes") and nome == doc["templates"][0]:
+            gravar_partes(doc, resultado, saida)
     return erros, avisos
 
 
@@ -410,10 +439,20 @@ def gerar_site(destino, dados, origem, catalogo, jornada, closers):
         atual = hash_pasta(saida)
         if impresso and impresso.get("hash") != atual:
             avisos.append(f"impressos/{doc['id']}: PDF/miniatura desatualizados; rode python scripts/imprimir.py")
-        for chave_arq in ("pdf", "capa"):
-            if impresso.get(chave_arq) and (IMPRESSOS / impresso[chave_arq]).exists():
+        def copiar_impresso(arq):
+            if arq and (IMPRESSOS / arq).exists():
                 (destino / "impressos").mkdir(exist_ok=True)
-                shutil.copy2(IMPRESSOS / impresso[chave_arq], destino / "impressos" / impresso[chave_arq])
+                shutil.copy2(IMPRESSOS / arq, destino / "impressos" / arq)
+                return f"impressos/{arq}"
+            return None
+        for chave_arq in ("pdf", "capa"):
+            copiar_impresso(impresso.get(chave_arq))
+        partes = []
+        if doc.get("partes"):
+            for id_parte, nome, _, _ in partes_do_html(principal.read_text(encoding="utf-8")):
+                imp = impresso.get("partes", {}).get(id_parte, {})
+                partes.append({"id": id_parte, "nome": nome, "arquivo": f"docs/{doc['id']}/{nome_da_parte(doc, id_parte)}",
+                               "pdf": copiar_impresso(imp.get("pdf")), "capa": copiar_impresso(imp.get("capa"))})
         documentos.append({
             "id": doc["id"], "nome": doc["nome"], "publico": doc.get("publico", ""),
             "etapas": doc.get("etapas", []), "trilhas": doc.get("trilhas", []),
@@ -424,6 +463,7 @@ def gerar_site(destino, dados, origem, catalogo, jornada, closers):
             "capa": f"impressos/{impresso['capa']}" if impresso.get("capa") else None,
             "impresso_em_dia": bool(impresso) and impresso.get("hash") == atual,
             "links": links,
+            "partes": partes,
         })
 
     fatos = [{"chave": k, "valor": v, "arquivo": origem[k.split(".")[0]], "usos": sorted(usos.get(k, []))}
@@ -471,8 +511,9 @@ def main():
     ap.add_argument("--checar", action="store_true", help="não grava; falha se algo gerado estiver desatualizado")
     args = ap.parse_args()
 
-    temp = RAIZ / ".build-tmp"
-    shutil.rmtree(temp, ignore_errors=True)
+    # subpasta nova a cada build: sobras presas de uma execução anterior não atrapalham
+    (RAIZ / ".build-tmp").mkdir(exist_ok=True)
+    temp = Path(tempfile.mkdtemp(prefix="build-", dir=RAIZ / ".build-tmp"))
     try:
         try:
             erros, avisos, gerados = gerar_tudo(temp)

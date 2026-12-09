@@ -30,7 +30,6 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 - `consultoria.nome` = AUVP Consultoria
 - `consultoria.cta.url` = https://form.auvp.com.br/to/nrLyZhc6
 - `consultoria.saiba_mais.url` = https://auvpcapital.com.br/
-- `consultoria.patrimonio_minimo` = R$ 300 mil
 - `consultoria.cartoes` = Mastercard Platinum, Black, Ultrablue e World Legend
 - `consultoria.abertura_conta.url` = https://auvpcapital.com.br/abertura-conta-pf/
 - `consultoria.pagina_planos.url` = https://auvpcapital.com.br/planos/
@@ -47,10 +46,13 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 - `consultoria.planos.resolve_ai.nome` = Resolve Aí
 - `consultoria.planos.resolve_ai.tipo` = Consultoria completa
 - `consultoria.planos.resolve_ai.taxa` = Definida conforme o patrimônio orientado
+- `consultoria.planos.resolve_ai.patrimonio_minimo` = R$ 300 mil
 
 ### AUVP Corporate (`fonte/produtos/corporate.yml`)
 
 - `corporate.nome` = AUVP Corporate
+- `corporate.pagina.url` = https://auvpcapital.com.br/corporate/
+- `corporate.pagina.texto` = /corporate
 - `corporate.cta.url` = https://form.auvp.com.br/to/qpkfCFJQ
 - `corporate.aviso_resumo` = A AUVP é correspondente bancário do BTG Pactual, responsável pelos produtos e serviços financeiros da AUVP Corporate.
 - `corporate.aviso` = A AUVP é correspondente bancário do BTG Pactual, responsável pelos produtos e serviços financeiros apresentados.
@@ -138,8 +140,31 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 
 - `etfs.nome` = ETFs AUVP
 - `etfs.tickers` = AUVP11, AUPO11, AREA11 e ABTC11
+- `etfs.taxas_faixa` = 0,15% a 0,49% ao ano
 - `etfs.site.url` = https://www.auvpetfs.com.br/
 - `etfs.site.texto` = auvpetfs.com.br
+- `etfs.fundos.auvp11.ticker` = AUVP11
+- `etfs.fundos.auvp11.categoria` = Ações por fundamentos
+- `etfs.fundos.auvp11.taxa` = 0,49% a.a.
+- `etfs.fundos.auvp11.indice` = Índice Teva Ações Fundamentos (IAFD)
+- `etfs.fundos.auvp11.resumo` = O primeiro ETF brasileiro 100% fundamentalista, inspirado na metodologia do Diagrama do Cerrado.
+- `etfs.fundos.aupo11.ticker` = AUPO11
+- `etfs.fundos.aupo11.categoria` = Renda fixa com liquidez
+- `etfs.fundos.aupo11.taxa` = 0,15% a.a.
+- `etfs.fundos.aupo11.indice` = Índice Teva ITBR Liquidez
+- `etfs.fundos.aupo11.resumo` = Mais liquidez do que as caixinhas de bancos, com carteira de títulos do Tesouro indexados à Selic.
+- `etfs.fundos.area11.ticker` = AREA11
+- `etfs.fundos.area11.categoria` = Renda mensal atrelada ao IPCA
+- `etfs.fundos.area11.taxa` = 0,30% a.a.
+- `etfs.fundos.area11.indice` = Índice Teva ITBR IPCA Rendimento
+- `etfs.fundos.area11.resumo` = O primeiro ETF de títulos públicos com pagamento de rendimentos mensais aos cotistas.
+- `etfs.fundos.abtc11.ticker` = ABTC11
+- `etfs.fundos.abtc11.categoria` = Bitcoin e renda fixa
+- `etfs.fundos.abtc11.taxa` = 0,39% a.a.
+- `etfs.fundos.abtc11.indice` = Índice Teva Bitcoin Fear Arbitrage
+- `etfs.fundos.abtc11.resumo` = Combina Bitcoin e renda fixa e ajusta a alocação conforme o medo ou a ganância do mercado de criptoativos.
+- `etfs.aviso_resumo` = ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura.
+- `etfs.aviso` = Este material tem caráter exclusivamente informativo e não constitui oferta, recomendação ou solicitação de compra ou venda de qualquer ativo. ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura. Antes de investir, leia o regulamento e os documentos oficiais de cada fundo, disponíveis nas páginas dos ETFs no site do BTG Pactual.
 
 ### AUVP Seguros (`fonte/produtos/seguros.yml`)
 
@@ -210,24 +235,26 @@ Depois da decisão, ajuste a `fonte/` (ou o template), rode o build e mova o ite
 
 | # | Assunto | Onde | O que diverge |
 |---|---|---|---|
-| 1 | Mínimo da Consultoria | Lâminas × Onboarding | As lâminas dizem "Exclusivo para patrimônios a partir de R$ 300 mil". O onboarding oferece 3 planos ("Se Vira Aí", "Me Diz O Que Fazer", "Resolve Aí") sem citar mínimo. O mínimo vale só para o "Resolve Aí"? |
-| 2 | Ranking BTG em Seguros | Lâmina Seguros | Diz "1º lugar no ranking do BTG Pactual", sem período e no contexto de seguros. Nas outras lâminas o ranking é da consultoria ("Top 1 … por dois anos consecutivos"). Pode dar a entender que o ranking é de seguros. |
-| 3 | Ecossistema incompleto | Onboarding (Bloco 3) | A órbita do ecossistema mostra 5 serviços (sem **Corporate**). As lâminas têm 6. |
-| 4 | Corretagem | Lâmina Consultoria × Onboarding | O onboarding promete "Corretagem zero" / "Operações sem cobrança de corretagem" (renda variável, conta nacional). A lâmina fala em "Taxas diferenciadas em … Renda Variável". Vale alinhar a mensagem. |
-| 5 | Avisos legais com duas redações | Lâminas (visão geral × lâmina do produto) | Câmbio, Wealth, Corporate e Seguros têm um aviso curto na visão geral e outro completo na lâmina. Ficaram como `aviso_resumo` e `aviso` na fonte. Confirmar com o jurídico se as duas redações estão aprovadas. |
-| 6 | Dados de mercado sem data | Lâmina Crédito | Cheque especial 7,96% a.m. e empréstimo pessoal acima de 6% a.m. não têm fonte nem data. Definir a referência (ex.: Bacen, mês/ano) e de quanto em quanto tempo atualizar. |
-| 7 | Textos a confirmar | Onboarding (Bloco 2) | 5 descrições das ferramentas ainda estão marcadas como "a preencher" (sublinhado laranja, `class="todo"`). |
-| 8 | Imagens externas | Onboarding | Várias imagens vêm de sites de terceiros (remessaonline.com.br, pexels.com, eriadesign.github.io). Se saírem do ar, a apresentação fica sem imagem. Vale trazer para `assets/`. |
-| 9 | Nomes das ferramentas | Guia da Escola × Onboarding | O guia cita "Plataforma PIAR" e "Orçamento Doméstico". O onboarding fala em "Minhas Finanças" e "Analítica". São as mesmas ferramentas com nomes novos ou produtos diferentes? |
-| 10 | Ecossistema do guia | Guia da Escola × Lâminas | O guia inclui ETFs AUVP e a conta com cartão (Banking) e não cita **Corporate**. As lâminas têm Corporate e não falam de ETFs. Definir a lista oficial do ecossistema. |
-| 11 | Tamanho da comunidade | Guia da Escola | O guia diz "40 mil investidores" na comunidade e "+55 mil investidores formados" em outro trecho. Os dois números podem coexistir, mas convém confirmar se estão atualizados. |
-| 12 | Crédito: bancos ou instituições | Guia da Escola × Lâminas | O guia diz "mais de 20 bancos"; as lâminas, "mais de 20 instituições". A fonte guarda só o número (`credito.instituicoes`). Escolher o termo. |
-| 13 | UTMs no guia | Guia da Escola | O PDF original não tinha UTMs. A versão gerada usa `utm_source=guia_escola`. Confirmar com marketing se o nome está bom antes de distribuir. |
+| 14 | Quantidade de aulas | Central (solucoes.ts) × fonte | O repositório central diz "+120 aulas". A fonte (`escola.aulas_total`) e os documentos dizem 100. Qual é o número atual? |
+| 15 | Plantão ao vivo | Central (solucoes.ts) × Guia da Escola | O central fala em plantão "durante 2 meses, toda segunda-feira, às 19h". O guia descreve uma live semanal, sem prazo. O plantão é só nos 2 primeiros meses? |
 
 ## Resolvidas
 
 | # | Assunto | Como |
 |---|---|---|
+| 1 | Mínimo da Consultoria | Vale só para o plano Resolve Aí: `consultoria.planos.resolve_ai.patrimonio_minimo`, usado nas lâminas e no onboarding. |
+| 2 | Ranking BTG em Seguros | Mantido na lâmina de Seguros, como está. |
+| 3 | Ecossistema incompleto | Corporate e ETFs entraram na órbita do onboarding. |
+| 4 | Corretagem | Mantidas as duas mensagens, como estão. |
+| 5 | Avisos legais com duas redações | Mantidas as duas redações (`aviso_resumo` e `aviso`). |
+| 6 | Dados de mercado sem data | Mantido como está. |
+| 7 | Textos a confirmar | Descrições das ferramentas preenchidas com os textos do repositório central; Minhas Finanças manteve o texto atual. |
+| 8 | Imagens externas | Mantidas como estão. |
+| 9 | Nomes das ferramentas | São produtos diferentes: PIAR e Orçamento Doméstico não são Minhas Finanças e Analítica. |
+| 10 | Ecossistema do guia | Corporate e ETFs são produtos. Corporate entrou no guia; ETFs ganharam card na visão geral e lâmina própria. |
+| 11 | Tamanho da comunidade | Os dois números estão certos. |
+| 12 | Crédito: bancos ou instituições | Fica "instituições", como nas lâminas. O guia foi ajustado. |
+| 13 | UTMs no guia | `utm_source=guia_escola` aprovado. |
 | — | Links das lâminas com `&` e `&amp;` misturados | O build monta todos os links a partir da fonte, já com as UTMs do documento. |
 | — | QR Codes podiam apontar para link diferente do botão | O build gera o QR a partir do mesmo link do botão. |
 
@@ -308,7 +335,7 @@ Guia completo · AUVP Escola
  Conta, cartão e atendimento 100% AUVP.*
  auvp.com.br ↗ 
  Crédito
- Mais de 20 bancos, sem liquidar investimentos.
+ Mais de 20 instituições, sem liquidar investimentos.
  /credito ↗ 
  Câmbio
  Envie, receba ou invista no exterior.
@@ -316,6 +343,9 @@ Guia completo · AUVP Escola
  Seguros
  Cotação justa, sem viés de interesse.
  /seguros ↗ 
+ Corporate
+ Conta PJ para a sua empresa.
+ /corporate ↗ 
  * Sujeito a análise de crédito. 03 
  Mais do que um treinamento, somos uma comunidade. 
  Nascemos da educação financeira e hoje acompanhamos você em cada momento da sua relação com o dinheiro.
@@ -444,9 +474,9 @@ Público: lead em negociação, enviado pelo closer. Etapas: 3-apresentacao, 6-r
 
 ```text
 Lâminas de produto AUVP · v4 
- Soluções financeiras Consultoria Crédito Câmbio Seguros Wealth Corporate 
+ Soluções financeiras Consultoria Crédito Câmbio Seguros Wealth Corporate ETFs 
  Soluções financeiras AUVP
- Consultoria, crédito, câmbio, seguros, planejamento patrimonial e conta PJ, com especialistas da AUVP acompanhando cada etapa.
+ Consultoria, crédito, câmbio, seguros, planejamento patrimonial, conta PJ e ETFs, com especialistas da AUVP acompanhando cada etapa.
  Quem somos
  A AUVP Capital reúne num só lugar as soluções que acompanham a vida financeira de pessoas e empresas. Cada produto tem um time especializado, e todos trabalham do seu lado da mesa: comparam opções no mercado, explicam cada proposta e acompanham a operação até o fim.
  Como a AUVP atua
@@ -464,7 +494,7 @@ Lâminas de produto AUVP · v4
  Saiba mais 
  Estratégia patrimonial personalizada e sem conflito de interesses. Estratégia de longo prazo orientada por fundamentos e remuneração transparente no modelo fee-based. 
  Cashback de comissões direto na conta, conta internacional gratuita para investir no exterior e elegibilidade aos cartões AUVP Capital. 
- Exclusivo para patrimônios a partir de R$ 300 mil. 
+ Plano Resolve Aí para patrimônios a partir de R$ 300 mil. 
  Top 1 no ranking do BTG Pactual por dois anos consecutivos. 
  AUVP Crédito
  Simular crédito 
@@ -491,6 +521,15 @@ Lâminas de produto AUVP · v4
  A conta PJ da AUVP com o BTG Pactual: gestão financeira completa em um só lugar. Pix ilimitado e sem custo, boletos em lote e DDA. 
  Folha de pagamento com validação prévia e controle de aprovações. 
  Integração com ERP via API ou CNAB e relatórios em tempo real. 
+ AUVP11 
+ AUPO11 
+ AREA11 
+ ABTC11 
+ ETFs AUVP
+ Conhecer os ETFs 
+ Fundos de índice com metodologia própria, negociados na bolsa. AUVP11: O primeiro ETF brasileiro 100% fundamentalista, inspirado na metodologia do Diagrama do Cerrado. 
+ AUPO11 e AREA11: renda fixa com títulos do Tesouro, com liquidez ou rendimentos mensais; ABTC11: Bitcoin e renda fixa. 
+ Taxas de administração de 0,15% a 0,49% ao ano. 
  Por que a AUVP
  Especialistas dedicados a cada solução. 
  Comparação no mercado, sem ficar preso a um único banco ou seguradora. 
@@ -501,6 +540,7 @@ Lâminas de produto AUVP · v4
  AUVP Corretora de Seguros · CNPJ 61.277.277/0001-50; coberturas e condições variam conforme a seguradora e a apólice.
  Nenhuma estrutura patrimonial garante isenção de tributos.
  A AUVP é correspondente bancário do BTG Pactual, responsável pelos produtos e serviços financeiros da AUVP Corporate.
+ ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura.
  AUVP Consultoria Financeira de Investimentos Ltda · CNPJ 49.479.036/0001-99 · Consultoria de valores mobiliários regulada nos termos da Resolução CVM nº 19/2021.
  AUVP Capital · auvpcapital.com.br
  AUVP Consultoria
@@ -530,7 +570,7 @@ por dois anos consecutivos
  Cartões AUVP Capital* Elegibilidade aos cartões Mastercard Platinum, Black, Ultrablue e World Legend.
  * Sujeitos à análise de crédito e disponibilidade. 
  Para quem é?
- Investidores com patrimônio a partir de 
+ Plano Resolve Aí, para patrimônio a partir de 
  R$ 300 mil 
  Que buscam método, transparência radical e parceria de longo prazo.
  Não é para quem procura dica quente ou quer atalho de curto prazo. 
@@ -780,6 +820,40 @@ por dois anos consecutivos
  Aponte a câmera 
  A AUVP é correspondente bancário do BTG Pactual, responsável pelos produtos e serviços financeiros apresentados.
  AUVP Capital · auvpcapital.com.br
+ Invista em ETF com método .
+Não com achismo.
+ Nossos ETFs foram desenvolvidos com metodologias próprias, transparentes e desenhadas para atender aos diferentes objetivos da sua carteira e momento de vida.
+ AUVP11 Ações por fundamentos 
+ O primeiro ETF brasileiro 100% fundamentalista, inspirado na metodologia do Diagrama do Cerrado.
+ Taxa de administração: 0,49% a.a. 
+ AUPO11 Renda fixa com liquidez 
+ Mais liquidez do que as caixinhas de bancos, com carteira de títulos do Tesouro indexados à Selic.
+ Taxa de administração: 0,15% a.a. 
+ AREA11 Renda mensal atrelada ao IPCA 
+ O primeiro ETF de títulos públicos com pagamento de rendimentos mensais aos cotistas.
+ Taxa de administração: 0,30% a.a. 
+ ABTC11 Bitcoin e renda fixa 
+ Combina Bitcoin e renda fixa e ajusta a alocação conforme o medo ou a ganância do mercado de criptoativos.
+ Taxa de administração: 0,39% a.a. 
+ O que é um ETF?
+ Um ETF é um fundo de índice negociado na bolsa. Cada cota acompanha um índice, e você compra e vende pela sua corretora, como uma ação.
+ Cada ETF AUVP replica um índice Teva com metodologia própria e transparente, em fundos do BTG Pactual.
+ O índice de cada ETF
+ ETF Índice que replica Taxa de administração 
+ AUVP11 Índice Teva Ações Fundamentos (IAFD) 0,49% a.a. 
+ AUPO11 Índice Teva ITBR Liquidez 0,15% a.a. 
+ AREA11 Índice Teva ITBR IPCA Rendimento 0,30% a.a. 
+ ABTC11 Índice Teva Bitcoin Fear Arbitrage 0,39% a.a. 
+ Por que os ETFs AUVP
+ Metodologias próprias e transparentes. 
+ Taxas de administração de 0,15% a 0,49% ao ano. 
+ Compra e venda na bolsa, como uma ação. 
+ Fundos do BTG Pactual. 
+ Conheça a carteira, a metodologia e a rentabilidade de cada ETF.
+ Conhecer os ETFs 
+ Aponte a câmera 
+ Este material tem caráter exclusivamente informativo e não constitui oferta, recomendação ou solicitação de compra ou venda de qualquer ativo. ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura. Antes de investir, leia o regulamento e os documentos oficiais de cada fundo, disponíveis nas páginas dos ETFs no site do BTG Pactual.
+ AUVP Capital · auvpetfs.com.br
 ```
 
 ### Apresentação de onboarding da AUVP Escola
@@ -825,23 +899,23 @@ Onboarding AUVP
  05 Analítica 
  Plataforma de aulas 
  Print da plataforma de aulas assets/img/aulas.png 
- Onde ficam todos os módulos e aulas do curso. 
+ Mais de 100 aulas gravadas, do zero ao avançado, para você estudar no seu ritmo, quando e onde quiser.
  Abrir 
  Comunidade 
  Print da comunidade assets/img/comunidade.png 
- A maior comunidade de investimentos do país: pergunte, compartilhe e aprenda junto. 
+ A maior comunidade de investidores do Brasil, para tirar dúvidas com especialistas e trocar experiências com outros alunos.
  Abrir 
  Minhas Finanças 
  Print do Minhas Finanças assets/img/minhas-financas.png 
- Organize seu orçamento e acompanhe sua vida financeira. 
+ Organize seu orçamento e acompanhe sua vida financeira.
  Abrir 
  Diagrama do Cerrado 
  Print do Diagrama do Cerrado assets/img/diagrama-cerrado.png 
- O método para analisar e selecionar ações. 
+ Ferramenta de rebalanceamento que mantém a sua carteira protegida e otimizada conforme as mudanças do mercado.
  Abrir 
  Analítica 
  Print da Analítica assets/img/analitica.png 
- Dados e análises para apoiar suas decisões de investimento. 
+ Consulta de dados sobre ações e fundos imobiliários para apoiar as suas decisões de investimento, sem recomendações.
  Abrir 
  AUVP Sempre
  Caso deseje, você ainda consegue permanecer conosco após esse 1 ano.
@@ -933,7 +1007,7 @@ Onboarding AUVP
  (0,9% a.a.)
  Atendimento exclusivamente pelo WhatsApp e sob demanda
  Plano "Resolve Aí" · Consultoria completa
- Um serviço de consultoria completa, com acompanhamento ativo, personalização e responsabilidade técnica sobre o patrimônio orientado.
+ Um serviço de consultoria completa, com acompanhamento ativo, personalização e responsabilidade técnica sobre o patrimônio orientado. Para patrimônios a partir de R$ 300 mil.
  Reuniões bimestrais de alinhamento
  Consultor dedicado via WhatsApp
  Estratégia de alocação 100% personalizada

@@ -1,16 +1,50 @@
 {
  "guia-escola": {
-  "hash": "291e7002ef42a873cd9226cc61e04a12c35ae721ce1439b46beed30fdcdd9ecf",
+  "hash": "12fdffdb177e82add685777cd36a7d8644395c839b0d3476e7cb59e649124275",
   "capa": "guia-escola.jpg",
   "pdf": "guia-escola.pdf"
  },
  "laminas": {
-  "hash": "aced05456508e9878fec1c32c6135ff354534b086de805c61f574631e04213e2",
+  "hash": "a1af0554f5fe7edc06e23ce2a29db73a0a9e4aea8f8484916c956687dd343db6",
   "capa": "laminas.jpg",
-  "pdf": "laminas.pdf"
+  "pdf": "laminas.pdf",
+  "partes": {
+   "solucoes": {
+    "pdf": "laminas-solucoes.pdf",
+    "capa": "laminas-solucoes.jpg"
+   },
+   "consultoria": {
+    "pdf": "laminas-consultoria.pdf",
+    "capa": "laminas-consultoria.jpg"
+   },
+   "credito": {
+    "pdf": "laminas-credito.pdf",
+    "capa": "laminas-credito.jpg"
+   },
+   "cambio": {
+    "pdf": "laminas-cambio.pdf",
+    "capa": "laminas-cambio.jpg"
+   },
+   "seguros": {
+    "pdf": "laminas-seguros.pdf",
+    "capa": "laminas-seguros.jpg"
+   },
+   "wealth": {
+    "pdf": "laminas-wealth.pdf",
+    "capa": "laminas-wealth.jpg"
+   },
+   "corporate": {
+    "pdf": "laminas-corporate.pdf",
+    "capa": "laminas-corporate.jpg"
+   },
+   "etfs": {
+    "pdf": "laminas-etfs.pdf",
+    "capa": "laminas-etfs.jpg"
+   }
+  }
  },
  "onboarding": {
-  "hash": "46205370277ca6371d18992af3d529c259565c002b0ed7ab99f84d0651f4a912",
+  "hash": "4c44127e2b10276a7bd34adcde03341fed2086f0e05e6b58f2bdf1418cbfa7d6",
   "capa": "onboarding.jpg"
  }
 }

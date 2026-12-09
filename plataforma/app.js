@@ -117,7 +117,8 @@
       ? `<div class="alerta">O PDF usa os links padrão. Para rastrear as suas vendas, envie o HTML ou os links abaixo.</div>` : "";
     const desatualizado = doc.capa && !doc.impresso_em_dia
       ? `<div class="alerta">PDF e miniatura são de uma versão anterior. Gere de novo com scripts/imprimir.py.</div>` : "";
-    return `<article class="doc">
+    const partes = doc.partes?.length ? blocoPartes(doc) : "";
+    return `<article class="doc${partes ? " doc--partes" : ""}">
       <a class="doc__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}</a>
       <div class="doc__corpo">
         <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
@@ -131,6 +132,7 @@
           ${unico ? `<a class="btn" href="${esc(arq)}" download="${esc(nomeArq)}">Baixar HTML</a>` : ""}
         </div>
       </div>
+      ${partes}
       ${doc.links.length ? `<details><summary>Links e QR Codes (${doc.links.length})</summary><ul class="links">${doc.links.map((l) => {
         const url = urlDoCloser(l);
         return `<li><span class="r">${esc(l.rotulo)}</span><span class="bs">
@@ -139,6 +141,24 @@
           <span class="u">${esc(url)}</span></li>`;
       }).join("")}</ul></details>` : ""}
     </article>`;
+  }
+
+  // Lâminas avulsas: coluna à direita do card do arquivo completo
+  function blocoPartes(doc) {
+    return `<div class="doc__partes"><h4>Uma por uma</h4><ul class="partes">${doc.partes.map((p) => {
+      const arq = caminhoDoCloser(doc, p.arquivo);
+      return `<li class="parte">
+        <a class="parte__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${p.capa ? `background-image:url('${esc(p.capa)}')` : ""}" aria-label="Abrir ${esc(p.nome)}">${p.capa ? "" : "<span>Sem miniatura</span>"}</a>
+        <div class="parte__corpo">
+          <h5>${esc(p.nome)}</h5>
+          <div class="parte__acoes">
+            <a href="${esc(arq)}" target="_blank" rel="noopener">Abrir</a>
+            ${p.pdf ? `<a href="${esc(p.pdf)}" download>PDF</a>` : ""}
+            <a href="${esc(arq)}" download="${esc(p.arquivo.split("/").pop())}">HTML</a>
+          </div>
+        </div>
+      </li>`;
+    }).join("")}</ul></div>`;
   }
 
   function telaDocumentos() {
@@ -259,8 +279,8 @@
   const TELAS = { jornada: telaJornada, documentos: telaDocumentos, fatos: telaFatos, assistente: telaAssistente, "em-aberto": telaEmAberto };
 
   function render() {
-    const aba = (location.hash.slice(1) || "jornada").split("/")[0];
-    const tela = TELAS[aba] ? aba : "jornada";
+    const aba = (location.hash.slice(1) || "documentos").split("/")[0];
+    const tela = TELAS[aba] ? aba : "documentos";
     document.querySelectorAll(".abas a").forEach((a) => (a.dataset.aba === tela ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
     $("#conteudo").innerHTML = TELAS[tela]();
     if (tela === "fatos") listarFatos();
