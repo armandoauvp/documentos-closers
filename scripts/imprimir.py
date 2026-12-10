@@ -155,7 +155,7 @@ def main():
         for arq in filter(None, arquivos):
             (build.IMPRESSOS / arq).unlink(missing_ok=True)
         del manifesto[velho]
-    arq_manifesto.write_text(json.dumps(manifesto, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    arq_manifesto.write_text(json.dumps(manifesto, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print("OK: impressos/ atualizado. Rode python scripts/build.py para levar ao site.")
 
 

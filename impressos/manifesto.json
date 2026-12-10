@@ -5,7 +5,7 @@
   "pdf": "guia-escola.pdf"
  },
  "laminas": {
-  "hash": "a1af0554f5fe7edc06e23ce2a29db73a0a9e4aea8f8484916c956687dd343db6",
+  "hash": "038461c9c319e4027a4eb8eb2b2e5eb0792c2efd799941936115f4188da86bb3",
   "capa": "laminas.jpg",
   "pdf": "laminas.pdf",
   "partes": {
@@ -44,7 +44,7 @@
   }
  },
  "onboarding": {
-  "hash": "a5d98390822661467006fa36df998574d76a763fe988da7b7b8e5c40dc807da0",
+  "hash": "5a764005a506c784695807019e0cd9139937a4a62e589699312e1b09ecc42e12",
   "capa": "onboarding.jpg"
  }
 }
