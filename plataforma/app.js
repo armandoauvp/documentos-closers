@@ -212,7 +212,7 @@
       ? `Personalizado para ${nome}: links, QR Codes e HTML saem com utm_content=${closer()}.`
       : closers.length
         ? "Escolha o seu nome no topo para que links, QR Codes e HTML saiam com a sua identificação (utm_content)."
-        : "Para links por closer, cadastre o time em fonte/closers.yml.";
+        : "A apresentação para conduzir a reunião, os guias da AUVP Escola, o onboarding de novos alunos e as lâminas de cada produto da AUVP Capital. Abra, baixe o PDF ou copie os links e QR Codes, sempre na versão oficial e atualizada.";
     return abertura("Materiais para enviar ao cliente", texto) +
       (documentos.some((d) => d.destaque) ? `<section class="secao">${documentos.filter((d) => d.destaque).map(cartaoDestaque).join("")}</section>` : "") +
       `<section class="secao"><div class="docs">${gradeDocs(documentos.filter((d) => !d.destaque))}</div></section>`;
