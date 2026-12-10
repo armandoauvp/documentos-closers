@@ -47,13 +47,13 @@
   "hash": "143d8ff40f6aa04524a5b11baa07cd89d5bc8782697e44106c16e70aa0cc6fb7",
   "capa": "onboarding.jpg"
  },
- "apresentacao-escola": {
-  "hash": "1bf77a989e277ff9c4c0169ca6a9601507da7b20a3908493f1def056b89aa256",
-  "capa": "apresentacao-escola.jpg"
- },
  "guia-escola-formulario": {
   "hash": "b08d26fa63b2a3c527800c2890af9f3bae060efa19e18fec92a772506a2b7311",
   "capa": "guia-escola-formulario.jpg",
   "pdf": "guia-escola-formulario.pdf"
+ },
+ "apresentacao-escola": {
+  "hash": "1bf77a989e277ff9c4c0169ca6a9601507da7b20a3908493f1def056b89aa256",
+  "capa": "apresentacao-escola.jpg"
  }
 }

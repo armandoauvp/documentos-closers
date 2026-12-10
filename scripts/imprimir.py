@@ -34,6 +34,7 @@ CAMINHOS = [
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
 ]
 LARGURA_CAPA = 480
+LARGURA_DESTAQUE = 1600  # capa grande do material em evidência no topo de Documentos
 
 
 def achar_navegador():
@@ -79,11 +80,11 @@ def rodar(navegador, perfil, alvo, *args, limite=240):
                 print(f"  aviso: o navegador não fechou depois de gerar {alvo.name}")
 
 
-def miniatura(origem, destino, pagina=0):
-    """Primeira página de um PDF ou PNG, reduzida para LARGURA_CAPA px de largura."""
+def miniatura(origem, destino, pagina=0, largura=LARGURA_CAPA):
+    """Primeira página de um PDF ou PNG, reduzida para `largura` px de largura."""
     with pymupdf.open(origem) as d:
         p = d[pagina]
-        escala = LARGURA_CAPA / p.rect.width
+        escala = largura / p.rect.width
         p.get_pixmap(matrix=pymupdf.Matrix(escala, escala)).save(destino, jpg_quality=82)
 
 
@@ -127,9 +128,12 @@ def main():
                     print(f"= {doc['id']}: sem mudanças")
                     continue
                 png = tmp / f"{doc['id']}-tela.png"
-                rodar(navegador, tmp / f"perfil-{doc['id']}", png, "--window-size=1440,810", f"--screenshot={png}", doc["externo"])
+                rodar(navegador, tmp / f"perfil-{doc['id']}", png, "--window-size=1440,810",
+                      # orçamento maior: espera as animações (contadores) terminarem
+                      "--force-device-scale-factor=2", "--virtual-time-budget=20000",
+                      f"--screenshot={png}", doc["externo"])
                 item = {"hash": atual, "capa": f"{doc['id']}.jpg"}
-                miniatura(png, build.IMPRESSOS / item["capa"])
+                miniatura(png, build.IMPRESSOS / item["capa"], largura=LARGURA_DESTAQUE if doc.get("destaque") else LARGURA_CAPA)
                 manifesto[doc["id"]] = item
                 print(f"+ {doc['id']}: {item['capa']}")
                 continue
