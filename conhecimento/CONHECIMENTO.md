@@ -1,6 +1,6 @@
 # Base de conhecimento dos closers AUVP
 
-Gerada automaticamente em 2026-12-09 a partir do repositório documentos-closers (fonte/, jornada.yml, documentos/).
+Gerada automaticamente em 2026-12-10 a partir do repositório documentos-closers (fonte/, jornada.yml, documentos/).
 Os fatos abaixo são a versão oficial e mais recente. Se algo aqui contradiz um documento antigo, vale o que está aqui.
 
 ## 1. Fatos oficiais (fonte única)

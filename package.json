@@ -2,7 +2,7 @@
   "name": "documentos-closers",
   "private": true,
   "type": "module",
-  "description": "Central dos Closers AUVP: documentos gerados a partir de uma fonte única",
+  "description": "Central de Novos Negócios AUVP: documentos gerados a partir de uma fonte única",
   "scripts": {
     "build": "python scripts/build.py",
     "checar": "python scripts/build.py --checar",

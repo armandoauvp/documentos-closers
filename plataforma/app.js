@@ -1,4 +1,4 @@
-// Central dos Closers AUVP. Lê dados.json (gerado por scripts/build.py) e monta as seções.
+// Central de Novos Negócios AUVP. Lê dados.json (gerado por scripts/build.py) e monta as seções.
 (() => {
   "use strict";
 
@@ -117,8 +117,32 @@
       ? `<div class="alerta">O PDF usa os links padrão. Para rastrear as suas vendas, envie o HTML ou os links abaixo.</div>` : "";
     const desatualizado = doc.capa && !doc.impresso_em_dia
       ? `<div class="alerta">PDF e miniatura são de uma versão anterior. Gere de novo com scripts/imprimir.py.</div>` : "";
-    const partes = doc.partes?.length ? blocoPartes(doc) : "";
-    return `<article class="doc${partes ? " doc--partes" : ""}">
+    const links = doc.links.length ? `<details><summary>Links e QR Codes (${doc.links.length})</summary><ul class="links">${doc.links.map((l) => {
+        const url = urlDoCloser(l);
+        return `<li><span class="r">${esc(l.rotulo)}</span><span class="bs">
+          <button class="btn" type="button" data-copiar="${esc(url)}">Copiar</button>
+          <a class="btn" href="${esc(qrDoCloser(l))}" download="qr-${esc(doc.id)}-${esc(l.chave)}.png">QR</a></span>
+          <span class="u">${esc(url)}</span></li>`;
+      }).join("")}</ul></details>` : "";
+    if (doc.partes?.length) {
+      return `<article class="doc doc--partes">
+        <div class="doc__topo">
+          <div class="doc__info">
+            <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
+            <h3>${esc(doc.nome)}</h3>
+            <p class="publico">Para: ${esc(doc.publico)}</p>
+            ${desatualizado}${aviso}
+          </div>
+          <p class="doc__todas">Todas em um arquivo:
+            <a href="${esc(arq)}" target="_blank" rel="noopener">Abrir</a>
+            ${doc.pdf ? `<a href="${esc(doc.pdf)}" download>PDF</a>` : ""}
+            <a href="${esc(arq)}" download="${esc(nomeArq)}">HTML</a></p>
+        </div>
+        ${blocoPartes(doc)}
+        ${links}
+      </article>`;
+    }
+    return `<article class="doc">
       <a class="doc__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}</a>
       <div class="doc__corpo">
         <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
@@ -132,33 +156,26 @@
           ${unico ? `<a class="btn" href="${esc(arq)}" download="${esc(nomeArq)}">Baixar HTML</a>` : ""}
         </div>
       </div>
-      ${partes}
-      ${doc.links.length ? `<details><summary>Links e QR Codes (${doc.links.length})</summary><ul class="links">${doc.links.map((l) => {
-        const url = urlDoCloser(l);
-        return `<li><span class="r">${esc(l.rotulo)}</span><span class="bs">
-          <button class="btn" type="button" data-copiar="${esc(url)}">Copiar</button>
-          <a class="btn" href="${esc(qrDoCloser(l))}" download="qr-${esc(doc.id)}-${esc(l.chave)}.png">QR</a></span>
-          <span class="u">${esc(url)}</span></li>`;
-      }).join("")}</ul></details>` : ""}
+      ${links}
     </article>`;
   }
 
-  // Lâminas avulsas: coluna à direita do card do arquivo completo
+  // Cada lâmina em destaque, na largura toda do card
   function blocoPartes(doc) {
-    return `<div class="doc__partes"><h4>Uma por uma</h4><ul class="partes">${doc.partes.map((p) => {
+    return `<ul class="partes">${doc.partes.map((p) => {
       const arq = caminhoDoCloser(doc, p.arquivo);
       return `<li class="parte">
         <a class="parte__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${p.capa ? `background-image:url('${esc(p.capa)}')` : ""}" aria-label="Abrir ${esc(p.nome)}">${p.capa ? "" : "<span>Sem miniatura</span>"}</a>
         <div class="parte__corpo">
-          <h5>${esc(p.nome)}</h5>
+          <h4>${esc(p.nome)}</h4>
           <div class="parte__acoes">
-            <a href="${esc(arq)}" target="_blank" rel="noopener">Abrir</a>
-            ${p.pdf ? `<a href="${esc(p.pdf)}" download>PDF</a>` : ""}
-            <a href="${esc(arq)}" download="${esc(p.arquivo.split("/").pop())}">HTML</a>
+            <a class="btn btn--ouro" href="${esc(arq)}" target="_blank" rel="noopener">Abrir</a>
+            ${p.pdf ? `<a class="btn" href="${esc(p.pdf)}" download>PDF</a>` : ""}
+            <a class="btn" href="${esc(arq)}" download="${esc(p.arquivo.split("/").pop())}">HTML</a>
           </div>
         </div>
       </li>`;
-    }).join("")}</ul></div>`;
+    }).join("")}</ul>`;
   }
 
   function telaDocumentos() {

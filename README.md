@@ -5,13 +5,12 @@ Para mudar uma taxa, por exemplo, você edita um arquivo, roda o build e todos o
 
 ## A plataforma
 
-A **Central dos Closers** é um site protegido por senha, publicado na Vercel, com cinco seções:
+A **Central de Novos Negócios** é um site protegido por senha, publicado na Vercel, com quatro seções:
 
-- **Jornada:** as etapas da venda por trilha (Escola, Capital), com objetivo, critérios de passagem, documentos e lacunas.
-- **Documentos:** a biblioteca, com miniatura, abrir, baixar PDF ou HTML e os links e QR Codes de cada material.
+- **Documentos:** a biblioteca, com miniatura, abrir, baixar PDF ou HTML e os links e QR Codes de cada material. As lâminas aparecem uma por uma.
+- **Jornada (beta):** as etapas da venda por trilha (Escola, Capital), com objetivo, critérios de passagem, documentos e lacunas.
 - **Fatos:** a base de fatos pesquisável, com o documento em que cada fato aparece.
 - **Assistente:** a base de conhecimento (`CONHECIMENTO.md`) e as instruções para um Projeto no claude.ai.
-- **Em aberto:** as divergências de `divergencias.md`.
 
 Cada closer escolhe o próprio nome no topo, e os links, QR Codes e HTML passam a sair com `utm_content=<id do closer>`. O time fica cadastrado em `fonte/closers.yml`.
 

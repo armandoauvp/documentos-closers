@@ -42,7 +42,7 @@ function telaEntrada(destino, erro = "", status = 200) {
   const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const html = `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow"><title>Entrar na Central dos Closers AUVP</title>
+<meta name="robots" content="noindex, nofollow"><title>Entrar na Central de Novos Negócios AUVP</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <style>
 @font-face{font-family:'Anek Latin';font-weight:700;src:url(/assets/fontes/anek-latin-700.woff2) format('woff2')}
@@ -61,7 +61,7 @@ button:hover{background:#F5CF73}
 .erro{margin:0 0 16px;padding:10px 12px;border-left:2px solid #F87171;background:#2A1515;color:#FCA5A5;font-size:14px}
 </style></head><body>
 <form class="caixa" method="post" action="/entrar">
-<div class="cabeca"><span class="logo" role="img" aria-label="AUVP"></span><span class="sobre">Central dos Closers</span></div>
+<div class="cabeca"><span class="logo" role="img" aria-label="AUVP"></span><span class="sobre">Central de Novos Negócios</span></div>
 <h1>Acesso do time comercial</h1>
 ${erro ? `<p class="erro" role="alert">${esc(erro)}</p>` : ""}
 <label for="senha">Senha</label>
