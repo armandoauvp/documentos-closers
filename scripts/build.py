@@ -315,7 +315,8 @@ def texto_puro(html_doc):
 
 def hash_pasta(pasta):
     h = hashlib.sha256()
-    for p in sorted(x for x in pasta.rglob("*") if x.is_file()):
+    # ordena pelo texto do caminho: o Windows compara Path sem diferenciar maiúsculas e o Linux (Vercel) diferencia
+    for p in sorted((x for x in pasta.rglob("*") if x.is_file()), key=lambda x: x.relative_to(pasta).as_posix()):
         h.update(p.relative_to(pasta).as_posix().encode())
         h.update(p.read_bytes())
     return h.hexdigest()
