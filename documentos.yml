@@ -9,11 +9,25 @@
 # etapas     etapas da jornada (jornada.yml)
 # trilhas    escola e/ou capital (jornada.yml)
 # pdf        true para scripts/imprimir.py gerar o PDF
+# variaveis  doc.<nome> no template aponta para esta chave da fonte (versões do mesmo template)
+# textos     doc.<nome> com um texto fixo da versão
+# externo    URL de uma página de outro site (sem template); a plataforma só mostra link, QR e miniatura
+# destaque   true para aparecer em evidência no topo de Documentos
+# versao     etiqueta sobre a miniatura, para diferenciar versões do mesmo documento
 
 documentos:
+  - id: apresentacao-escola
+    nome: Apresentação de vendas da AUVP Escola
+    descricao: Apresentação navegável para conduzir a reunião com o lead, com o ecossistema, o método, as ferramentas e a comunidade. Abra e compartilhe a tela.
+    etapas: [3-apresentacao]
+    trilhas: [escola]
+    publico: lead em reunião com o closer
+    externo: https://site-vendas-auvp.vercel.app/#/t1
+    destaque: true
+
   - id: guia-escola
-    nome: Guia completo da AUVP Escola
-    descricao: Guia de 10 páginas com o ecossistema, os números da AUVP, o cronograma, as ferramentas e a conta AUVP Capital.
+    nome: Guia completo da AUVP Escola (WhatsApp)
+    descricao: Guia de 10 páginas com o ecossistema, os números da AUVP, o cronograma, as ferramentas e a conta AUVP Capital. O botão final abre uma conversa no WhatsApp de vendas.
     etapas: [3-apresentacao]
     trilhas: [escola]
     publico: lead interessado na AUVP Escola, enviado pelo closer
@@ -22,6 +36,28 @@ documentos:
     pdf: true
     templates: [guia.html]
     renomear: {guia.html: guia-auvp-escola.html}
+    variaveis: {cta: escola.whatsapp_vendas}
+    versao: "Botão final: WhatsApp"
+    textos: {cta_tipo: whatsapp}
+    utm:
+      utm_source: guia_escola
+      utm_medium: link
+      utm_campaign: organico
+
+  - id: guia-escola-formulario
+    nome: Guia completo da AUVP Escola (formulário)
+    descricao: O mesmo guia de 10 páginas, com o botão final levando ao formulário de interesse da AUVP Escola, o mesmo da LP.
+    etapas: [3-apresentacao]
+    trilhas: [escola]
+    publico: lead interessado na AUVP Escola, quando o contato deve passar pelo formulário
+    pasta: documentos/guia-escola
+    modo: arquivo-unico
+    pdf: true
+    templates: [guia.html]
+    renomear: {guia.html: guia-auvp-escola-formulario.html}
+    variaveis: {cta: escola.formulario_vendas}
+    versao: "Botão final: formulário"
+    textos: {cta_tipo: formulario}
     utm:
       utm_source: guia_escola
       utm_medium: link

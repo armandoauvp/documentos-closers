@@ -83,6 +83,8 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
 .capa .site{position:absolute;left:68px;bottom:40px;text-transform:uppercase;font:700 8.7px/1 var(--titulo);letter-spacing:.2em;color:#fff}
 .fim .chamada{bottom:125px}
 .fim .chamada h1{font-size:45.3px}
+/* versão do guia: WhatsApp leva o ícone do WhatsApp; formulário, uma seta */
+.cta--whatsapp .ico-form,.cta--formulario .ico-wpp{display:none}
 .fim .btn{display:inline-flex;align-items:center;gap:10px;margin-top:34px;background:var(--ouro);color:var(--z900);padding:15px 22px;font:700 14px/1 var(--titulo);letter-spacing:.04em}
 .fim .rodape .logo{color:var(--ouro)}
 .fim .rodape .site{position:static;margin-left:auto;text-transform:uppercase;font:700 8.7px/1 var(--titulo);letter-spacing:.2em;color:#fff}
@@ -425,7 +427,7 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
   <img class="bg" src="{{ arquivo assets/fotos/encerramento.jpg }}" alt="">
   <div class="chamada">
     <h1>Vamos juntos construir sua liberdade financeira.</h1>
-    <a class="btn" href="{{ link escola.whatsapp_vendas }}"><svg class="ico" viewBox="0 0 16 16" style="width:16px;height:16px"><path d="M3 13l.8-2.6A5.5 5.5 0 1 1 6 12.4L3 13Z"/></svg>QUERO FAZER PARTE DA AUVP</a>
+    <a class="btn cta--{{ doc.cta_tipo }}" href="{{ link doc.cta }}"><svg class="ico ico-wpp" viewBox="0 0 16 16" style="width:16px;height:16px"><path d="M3 13l.8-2.6A5.5 5.5 0 1 1 6 12.4L3 13Z"/></svg>QUERO FAZER PARTE DA AUVP<svg class="ico ico-form" viewBox="0 0 16 16" style="width:16px;height:16px"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
   </div>
   <footer class="rodape"><span class="logo">{{ svg assets/logo-auvp.svg }}</span><a class="site" href="{{ link escola.site }}">{{ escola.site.texto }}</a></footer>
 </section>

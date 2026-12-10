@@ -121,6 +121,18 @@ def main():
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         tmp = Path(tmp)
         for doc in catalogo["documentos"]:
+            if doc.get("externo"):  # página de outro site: só a miniatura da primeira tela
+                atual = build.hash_externo(doc)
+                if not args.todos and manifesto.get(doc["id"], {}).get("hash") == atual:
+                    print(f"= {doc['id']}: sem mudanças")
+                    continue
+                png = tmp / f"{doc['id']}-tela.png"
+                rodar(navegador, tmp / f"perfil-{doc['id']}", png, "--window-size=1440,810", f"--screenshot={png}", doc["externo"])
+                item = {"hash": atual, "capa": f"{doc['id']}.jpg"}
+                miniatura(png, build.IMPRESSOS / item["capa"])
+                manifesto[doc["id"]] = item
+                print(f"+ {doc['id']}: {item['capa']}")
+                continue
             saida = tmp / doc["id"]
             erros, _ = build.gerar_documento(doc, dados, saida, doc.get("utm"))
             if erros:

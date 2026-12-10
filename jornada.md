@@ -44,7 +44,7 @@ As lacunas são documentos que ainda não existem: quando o material chegar, cad
 | Objetivo | Mostrar a solução indicada, com números e próximos passos. |
 | Entrada | Produto definido no diagnóstico. |
 | Saída | Lead com interesse e proposta solicitada. |
-| Documentos | Guia completo da AUVP Escola · Lâminas de produto AUVP Capital |
+| Documentos | Apresentação de vendas da AUVP Escola · Guia completo da AUVP Escola (WhatsApp) · Guia completo da AUVP Escola (formulário) · Lâminas de produto AUVP Capital |
 | Como usar | Escola: envie o Guia completo. Capital: envie só a lâmina do produto indicado, ou a visão geral para quem quer o panorama. |
 
 ## Fechamento

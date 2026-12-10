@@ -112,7 +112,7 @@
   function cartaoDoc(doc) {
     const arq = caminhoDoCloser(doc, doc.arquivo);
     const nomeArq = doc.arquivo.split("/").pop();
-    const unico = !doc.arquivo.endsWith("index.html");
+    const unico = !doc.externo && !doc.arquivo.endsWith("index.html");
     const aviso = closer() && doc.personalizavel && doc.pdf
       ? `<div class="alerta">O PDF usa os links padrão. Para rastrear as suas vendas, envie o HTML ou os links abaixo.</div>` : "";
     const desatualizado = doc.capa && !doc.impresso_em_dia
@@ -143,7 +143,7 @@
       </article>`;
     }
     return `<article class="doc">
-      <a class="doc__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}</a>
+      <a class="doc__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}${doc.versao ? `<b class="doc__versao">${esc(doc.versao)}</b>` : ""}</a>
       <div class="doc__corpo">
         <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
         <h3>${esc(doc.nome)}</h3>
@@ -153,6 +153,7 @@
         <div class="acoes">
           <a class="btn btn--ouro" href="${esc(arq)}" target="_blank" rel="noopener">Abrir</a>
           ${doc.pdf ? `<a class="btn" href="${esc(doc.pdf)}" download>Baixar PDF</a>` : ""}
+          ${doc.externo ? `<button class="btn" type="button" data-copiar="${esc(doc.arquivo)}" data-msg="Link copiado">Copiar link</button>` : ""}
           ${unico ? `<a class="btn" href="${esc(arq)}" download="${esc(nomeArq)}">Baixar HTML</a>` : ""}
         </div>
       </div>
@@ -178,6 +179,23 @@
     }).join("")}</ul>`;
   }
 
+  // Material em evidência no topo de Documentos (destaque: true no documentos.yml)
+  function cartaoDestaque(doc) {
+    return `<article class="destaque">
+      <a class="destaque__capa" href="${esc(doc.arquivo)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}</a>
+      <div class="destaque__corpo">
+        <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
+        <h2>${esc(doc.nome)}</h2>
+        ${doc.descricao ? `<p>${esc(doc.descricao)}</p>` : ""}
+        <p class="publico">Para: ${esc(doc.publico)}</p>
+        <div class="acoes">
+          <a class="btn btn--ouro" href="${esc(doc.arquivo)}" target="_blank" rel="noopener">Abrir apresentação</a>
+          ${doc.externo ? `<button class="btn" type="button" data-copiar="${esc(doc.arquivo)}" data-msg="Link copiado">Copiar link</button>` : ""}
+        </div>
+      </div>
+    </article>`;
+  }
+
   function telaDocumentos() {
     const { documentos, closers } = estado.dados;
     const nome = closers.find((c) => c.id === closer())?.nome;
@@ -187,7 +205,8 @@
         ? "Escolha o seu nome no topo para que links, QR Codes e HTML saiam com a sua identificação (utm_content)."
         : "Para links por closer, cadastre o time em fonte/closers.yml.";
     return abertura("Materiais para enviar ao cliente", texto) +
-      `<section class="secao"><div class="docs">${documentos.map(cartaoDoc).join("")}</div></section>`;
+      (documentos.some((d) => d.destaque) ? `<section class="secao">${documentos.filter((d) => d.destaque).map(cartaoDestaque).join("")}</section>` : "") +
+      `<section class="secao"><div class="docs">${documentos.filter((d) => !d.destaque).map(cartaoDoc).join("")}</div></section>`;
   }
 
   // ---------- Fatos

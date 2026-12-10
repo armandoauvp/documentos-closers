@@ -47,7 +47,7 @@ mimetypes.add_type("font/woff2", ".woff2")
 ROTULOS = {  # nome legível do último trecho da chave de um link
     "cta": "Botão principal", "pagina": "Página do produto", "site": "Site", "saiba_mais": "Saiba mais",
     "abertura_conta": "Abertura de conta", "pagina_planos": "Página de planos",
-    "whatsapp_vendas": "WhatsApp de vendas", "minha_auvp": "Minha AUVP", "aulas": "Plataforma de aulas",
+    "whatsapp_vendas": "WhatsApp de vendas", "formulario_vendas": "Formulário de vendas", "minha_auvp": "Minha AUVP", "aulas": "Plataforma de aulas",
     "comunidade": "Comunidade", "minhas_financas": "Minhas Finanças", "diagrama_cerrado": "Diagrama do Cerrado",
     "analitica": "Analítica", "apresente_se": "Tópico Apresente-se", "modulos_avancados": "Módulos avançados",
     "metodologia": "Metodologia", "lives": "Lives",
@@ -249,8 +249,22 @@ def gravar_partes(doc, texto, saida):
         (saida / nome_da_parte(doc, id_parte)).write_text(html_parte, encoding="utf-8", newline="")
 
 
+def chave_real(doc, chave):
+    """doc.<nome> aponta para a chave da fonte escolhida em `variaveis` (ver documentos.yml)."""
+    if chave.startswith("doc."):
+        return doc.get("variaveis", {}).get(chave[4:], chave)
+    return chave
+
+
+def dados_do_doc(doc, dados):
+    """Dados da fonte + `doc`: as variáveis (chaves da fonte) e os textos fixos da versão do documento."""
+    extra = {**doc.get("textos", {}), **{k: buscar(dados, v) for k, v in doc.get("variaveis", {}).items()}}
+    return {**dados, "doc": extra} if extra else dados
+
+
 def gerar_documento(doc, dados, saida, utm):
     """Gera um documento em saida/. Devolve (erros, avisos)."""
+    dados = dados_do_doc(doc, dados)
     pasta = RAIZ / doc["pasta"]
     erros, avisos = [], []
     if doc.get("modo") == "site":
@@ -389,13 +403,46 @@ def conhecimento_md(jornada, catalogo, dados, origem, textos, divergencias):
     l += ["## 3. Pontos em aberto (não afirme ao cliente sem confirmar com a liderança)", "", divergencias.strip(), ""]
     l += ["## 4. Texto completo dos documentos", "",
           "Use para responder com as mesmas palavras dos materiais oficiais.", ""]
+    ja_escritos = {}
     for d in catalogo["documentos"]:
-        l += [f"### {d['nome']}", f"Público: {d.get('publico', '')}. Etapas: {', '.join(d.get('etapas', []))}.", "",
-              "```text", textos[d["id"]], "```", ""]
+        l += [f"### {d['nome']}", f"Público: {d.get('publico', '')}. Etapas: {', '.join(d.get('etapas', []))}.", ""]
+        if d.get("externo"):
+            l += [f"Página externa, aberta pelo closer: {d['externo']}", ""]
+        elif d["pasta"] in ja_escritos:  # outra versão do mesmo template: muda só o que vem da fonte
+            l += [f"Mesmo texto de \"{ja_escritos[d['pasta']]}\"; muda só o botão final ({d.get('descricao', '')}).", ""]
+        else:
+            ja_escritos[d["pasta"]] = d["nome"]
+            l += ["```text", textos[d["id"]], "```", ""]
     return "\n".join(l)
 
 
 # ---------------------------------------------------------------- site
+
+def hash_externo(doc):
+    return hashlib.sha256(doc["externo"].encode()).hexdigest()
+
+
+def documento_externo(doc, destino, manifesto):
+    """Página publicada em outro site (ex.: apresentação de vendas): só link, QR e miniatura."""
+    impresso = manifesto.get(doc["id"], {})
+    capa = None
+    if impresso.get("capa") and (IMPRESSOS / impresso["capa"]).exists():
+        (destino / "impressos").mkdir(exist_ok=True)
+        shutil.copy2(IMPRESSOS / impresso["capa"], destino / "impressos" / impresso["capa"])
+        capa = f"impressos/{impresso['capa']}"
+    qr = f"qr/{doc['id']}/pagina.png"
+    (destino / qr).parent.mkdir(parents=True, exist_ok=True)
+    (destino / qr).write_bytes(qr_png(doc["externo"]))
+    return {
+        "id": doc["id"], "nome": doc["nome"], "publico": doc.get("publico", ""),
+        "etapas": doc.get("etapas", []), "trilhas": doc.get("trilhas", []),
+        "descricao": doc.get("descricao", ""), "arquivo": doc["externo"], "externo": True,
+        "destaque": bool(doc.get("destaque")), "personalizavel": False, "pdf": None, "capa": capa,
+        "impresso_em_dia": not capa or impresso.get("hash") == hash_externo(doc),
+        "links": [{"chave": "pagina", "rotulo": "Link da apresentação", "url": doc["externo"], "sem_utm": True, "qr": qr}],
+        "partes": [],
+    }
+
 
 def gerar_site(destino, dados, origem, catalogo, jornada, closers):
     erros, avisos = [], []
@@ -404,6 +451,9 @@ def gerar_site(destino, dados, origem, catalogo, jornada, closers):
     manifesto = json.loads((IMPRESSOS / "manifesto.json").read_text(encoding="utf-8")) if (IMPRESSOS / "manifesto.json").exists() else {}
 
     for doc in catalogo["documentos"]:
+        if doc.get("externo"):
+            documentos.append(documento_externo(doc, destino, manifesto))
+            continue
         saida = docs_dir / doc["id"]
         e, a = gerar_documento(doc, dados, saida, doc.get("utm"))
         erros += e
@@ -412,7 +462,7 @@ def gerar_site(destino, dados, origem, catalogo, jornada, closers):
             continue
         principal = saida / arquivo_principal(doc)
         textos[doc["id"]] = texto_puro(principal.read_text(encoding="utf-8"))
-        marcas = marcas_do_documento(doc)
+        marcas = [(t, chave_real(doc, c)) for t, c in marcas_do_documento(doc)]
         for _, chave in marcas:
             usos.setdefault(chave, set()).add(doc["id"])
         links = []
@@ -456,7 +506,7 @@ def gerar_site(destino, dados, origem, catalogo, jornada, closers):
         documentos.append({
             "id": doc["id"], "nome": doc["nome"], "publico": doc.get("publico", ""),
             "etapas": doc.get("etapas", []), "trilhas": doc.get("trilhas", []),
-            "descricao": doc.get("descricao", ""),
+            "descricao": doc.get("descricao", ""), "versao": doc.get("versao", ""),
             "arquivo": f"docs/{doc['id']}/{arquivo_principal(doc)}",
             "personalizavel": bool(doc.get("utm")),
             "pdf": f"impressos/{impresso['pdf']}" if impresso.get("pdf") else None,

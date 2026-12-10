@@ -107,6 +107,7 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 - `escola.links.lives.texto` = comunidade.auvp.com.br
 - `escola.site.url` = https://www.auvp.com.br/
 - `escola.site.texto` = auvp.com.br
+- `escola.formulario_vendas.url` = https://form.auvp.com.br/to/DSo4JgH8
 - `escola.whatsapp_vendas.url` = https://wa.me/556234139882?text=Conferi%20a%20apresenta%C3%A7%C3%A3o%20da%20AUVP%20Escola%20e%20quero%20saber%20como%20fazer%20parte%21
 - `escola.whatsapp_vendas.sem_utm` = True
 - `escola.numeros.clientes_ativos` = +60 mil
@@ -202,7 +203,7 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 - Objetivo: Mostrar a solução indicada, com números e próximos passos.
 - Entrada: Produto definido no diagnóstico.
 - Saída: Lead com interesse e proposta solicitada.
-- Documentos: Guia completo da AUVP Escola; Lâminas de produto AUVP Capital
+- Documentos: Apresentação de vendas da AUVP Escola; Guia completo da AUVP Escola (WhatsApp); Guia completo da AUVP Escola (formulário); Lâminas de produto AUVP Capital
 - Como usar: Escola: envie o Guia completo. Capital: envie só a lâmina do produto indicado, ou a visão geral para quem quer o panorama.
 
 ### Etapa 4: Fechamento (AUVP Escola, AUVP Capital & Banking)
@@ -262,7 +263,12 @@ Nada pendente.
 
 Use para responder com as mesmas palavras dos materiais oficiais.
 
-### Guia completo da AUVP Escola
+### Apresentação de vendas da AUVP Escola
+Público: lead em reunião com o closer. Etapas: 3-apresentacao.
+
+Página externa, aberta pelo closer: https://site-vendas-auvp.vercel.app/#/t1
+
+### Guia completo da AUVP Escola (WhatsApp)
 Público: lead interessado na AUVP Escola, enviado pelo closer. Etapas: 3-apresentacao.
 
 ```text
@@ -468,6 +474,11 @@ Guia completo · AUVP Escola
  QUERO FAZER PARTE DA AUVP 
  auvp.com.br
 ```
+
+### Guia completo da AUVP Escola (formulário)
+Público: lead interessado na AUVP Escola, quando o contato deve passar pelo formulário. Etapas: 3-apresentacao.
+
+Mesmo texto de "Guia completo da AUVP Escola (WhatsApp)"; muda só o botão final (O mesmo guia de 10 páginas, com o botão final levando ao formulário de interesse da AUVP Escola, o mesmo da LP.).
 
 ### Lâminas de produto AUVP Capital
 Público: lead em negociação, enviado pelo closer. Etapas: 3-apresentacao, 6-relacionamento.

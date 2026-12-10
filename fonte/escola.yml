@@ -25,7 +25,10 @@ site:
   url: https://www.auvp.com.br/
   texto: auvp.com.br
 
-whatsapp_vendas:  # botão "Quero fazer parte da AUVP" do guia
+formulario_vendas:  # botão "Quero fazer parte da AUVP" do guia, versão formulário (o mesmo da LP da Escola)
+  url: https://form.auvp.com.br/to/DSo4JgH8
+
+whatsapp_vendas:  # botão "Quero fazer parte da AUVP" do guia, versão WhatsApp
   url: https://wa.me/556234139882?text=Conferi%20a%20apresenta%C3%A7%C3%A3o%20da%20AUVP%20Escola%20e%20quero%20saber%20como%20fazer%20parte%21
   sem_utm: true
 
