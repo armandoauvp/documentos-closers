@@ -53,6 +53,7 @@ main{max-width:var(--largura);margin:0 auto;padding:0 24px 64px}
 .abertura__in{max-width:var(--largura);margin:0 auto}
 .abertura h1{font-size:40px;max-width:760px;color:#fff}
 .abertura p{margin:14px 0 0;max-width:680px;color:var(--z400);font-size:16px}
+.abertura .aviso-produto{margin-top:20px;border-left:2px solid var(--ouro);background:var(--preto-2);padding:12px 16px;color:var(--z300);font-size:14px}
 
 .secao{margin-top:40px}
 .secao > h2{font-size:24px;margin-bottom:6px}

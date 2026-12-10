@@ -54,6 +54,9 @@
   };
   const docPorId = (id) => estado.dados.documentos.find((d) => d.id === id);
 
+  // Aviso para o time reportar erros ou pedir alterações ao time de Produto
+  const AVISO_PRODUTO = `<p class="aviso-produto">Se encontrar alguma informação errada ou desatualizada nos documentos, avise o time de Produto (Armando, Ana Bia ou Daniel) e faremos a correção. Precisa de uma alteração ou de um material novo? É só falar com a gente também!</p>`;
+
   function abertura(titulo, texto, extra = "") {
     return `<section class="abertura"><div class="abertura__in">
       <h1>${esc(titulo)}</h1>
@@ -98,7 +101,7 @@
         </div>
         ${e.dica ? `<div class="dica"><b>Como usar.</b> ${esc(e.dica)}</div>` : ""}
       </section>
-      ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">${closer() ? "Os links, QR Codes e HTML já saem com a sua identificação (utm_content)." : "Abra, baixe ou copie os links de cada material."}</p><div class="docs">${gradeDocs(docs)}</div></section>` : ""}
+      ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">${closer() ? "Os links e QR Codes já saem com a sua identificação." : "Abra, baixe ou copie os links de cada material."}</p><div class="docs">${gradeDocs(docs)}</div></section>` : ""}
       ${e.fatos?.length ? `<section class="secao"><h2>Regras e números que você usa aqui</h2><div class="fatos-etapa" style="margin-top:16px">${e.fatos.map((f) => `<div class="fato-chip"><code>${esc(f.chave)}</code><strong>${esc(f.valor)}</strong></div>`).join("")}</div></section>` : ""}
       ${e.lacunas?.length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Estes documentos desta etapa ainda não existem.</p><div class="lacunas">${e.lacunas.map((l) => `<div class="lacuna">${esc(l)}</div>`).join("")}</div></section>` : ""}`;
 
@@ -123,9 +126,9 @@
     const nomeArq = doc.arquivo.split("/").pop();
     const unico = !doc.externo && !doc.arquivo.endsWith("index.html");
     const aviso = closer() && doc.personalizavel && doc.pdf
-      ? `<div class="alerta">O PDF usa os links padrão. Para rastrear as suas vendas, envie o HTML ou os links abaixo.</div>` : "";
+      ? `<div class="alerta">O PDF não identifica as vendas como suas. Para isso, envie o HTML ou os links abaixo.</div>` : "";
     const desatualizado = doc.capa && !doc.impresso_em_dia
-      ? `<div class="alerta">PDF e miniatura são de uma versão anterior. Gere de novo com scripts/imprimir.py.</div>` : "";
+      ? `<div class="alerta">Este PDF ainda não tem as últimas atualizações. Prefira abrir a versão online ou enviar o link, e avise o time de Produto.</div>` : "";
     const links = doc.links.length ? `<details><summary>Links e QR Codes (${doc.links.length})</summary><ul class="links">${doc.links.map((l) => {
         const url = urlDoCloser(l);
         return `<li><span class="r">${esc(l.rotulo)}</span><span class="bs">
@@ -209,11 +212,11 @@
     const { documentos, closers } = estado.dados;
     const nome = closers.find((c) => c.id === closer())?.nome;
     const texto = nome
-      ? `Personalizado para ${nome}: links, QR Codes e HTML saem com utm_content=${closer()}.`
+      ? `Personalizado para ${nome}: os links, QR Codes e arquivos que você enviar vão identificar as vendas como suas.`
       : closers.length
-        ? "Escolha o seu nome no topo para que links, QR Codes e HTML saiam com a sua identificação (utm_content)."
+        ? "Escolha o seu nome no topo da página. Assim, os links e QR Codes que você enviar vão identificar as vendas como suas."
         : "A apresentação para conduzir a reunião, os guias da AUVP Escola, o onboarding de novos alunos e as lâminas de cada produto da AUVP Capital. Abra, baixe o PDF ou copie os links e QR Codes, sempre na versão oficial e atualizada.";
-    return abertura("Materiais para enviar ao cliente", texto) +
+    return abertura("Materiais para enviar ao cliente", texto, AVISO_PRODUTO) +
       (documentos.some((d) => d.destaque) ? `<section class="secao">${documentos.filter((d) => d.destaque).map(cartaoDestaque).join("")}</section>` : "") +
       `<section class="secao"><div class="docs">${gradeDocs(documentos.filter((d) => !d.destaque))}</div></section>`;
   }
@@ -231,7 +234,7 @@
   function telaFatos() {
     const busca = `<div class="busca"><input id="busca" type="search" placeholder="Busque um fato: taxa, prazo, CNPJ, link, plano…" value="${esc(estado.busca)}" aria-label="Buscar fatos"><span id="contagem"></span></div>`;
     return abertura("Taxas, prazos, links e avisos oficiais",
-      "Cada fato que os documentos citam está escrito uma vez na fonte. Quando alguém edita a fonte, o build atualiza todos os documentos que usam aquele fato.", busca) +
+      "Consulte aqui os valores e informações oficiais que aparecem nos materiais. Quando algo muda, todos os documentos são atualizados juntos, então o que você vê aqui é sempre a versão certa.", AVISO_PRODUTO + busca) +
       `<div id="lista-fatos"></div>`;
   }
 
@@ -247,7 +250,7 @@
       <section class="grupo"><h2>${esc(lista[0].chave.split(".")[0])}<code>${esc(arq)}</code></h2>
       <table class="tabela"><thead><tr><th>Chave</th><th>Valor</th><th>Usado em</th><th></th></tr></thead><tbody>
       ${lista.map((f) => `<tr><td class="chave">${marcar(f.chave, termo)}</td><td class="valor">${marcar(f.valor, termo)}</td>
-        <td class="usos">${f.usos.length ? `<div class="chips">${f.usos.map((id) => `<span class="chip">${esc(docPorId(id)?.nome || id)}</span>`).join("")}</div>` : '<span class="nada">só na base</span>'}</td>
+        <td class="usos">${f.usos.length ? `<div class="chips">${f.usos.map((id) => `<span class="chip">${esc(docPorId(id)?.nome || id)}</span>`).join("")}</div>` : '<span class="nada">Não aparece em documentos</span>'}</td>
         <td class="acao"><button class="btn" type="button" data-copiar="${esc(f.valor)}">Copiar</button></td></tr>`).join("")}
       </tbody></table></section>`).join("") || `<p class="secao">Nenhum fato com “${esc(estado.busca)}”. Tente um termo mais curto, como taxa, prazo, CNPJ ou o nome do produto.</p>`;
   }
@@ -256,24 +259,24 @@
 
   function telaAssistente() {
     return abertura("Tire dúvidas com o Claude usando a base oficial",
-      "A base de conhecimento é gerada a cada atualização da fonte, com os fatos, a jornada, os pontos em aberto e o texto de todos os documentos. O time inteiro consulta a mesma versão.") +
+      "O Claude responde com base nos materiais oficiais da AUVP: taxas, prazos, etapas da venda e todos os documentos. Assim, todo o time consulta as mesmas informações, sempre atualizadas.") +
       `<section class="secao"><ol class="passos">
         <li><span class="n">01</span><div><h3>Baixe a base de conhecimento</h3>
           <p>Arquivo único com tudo que o assistente precisa. Gerado em ${esc(new Date(estado.dados.gerado_em).toLocaleDateString("pt-BR"))}.</p>
-          <a class="btn btn--ouro" href="conhecimento.md" download="CONHECIMENTO.md">Baixar CONHECIMENTO.md</a></div></li>
+          <a class="btn btn--ouro" href="conhecimento.md" download="CONHECIMENTO.md">Baixar base de conhecimento</a></div></li>
         <li><span class="n">02</span><div><h3>Crie um Projeto no claude.ai</h3>
-          <p>Em claude.ai, crie um Projeto (por exemplo, “Closers AUVP”), cole as instruções abaixo e anexe o CONHECIMENTO.md em Conhecimento do projeto.</p>
+          <p>Em claude.ai, crie um Projeto (por exemplo, “Closers AUVP”), cole as instruções abaixo e anexe o arquivo da base de conhecimento (CONHECIMENTO.md) em Conhecimento do projeto.</p>
           <pre class="prompt" id="prompt">Carregando…</pre>
           <button class="btn" type="button" id="copiar-prompt">Copiar instruções</button></div></li>
         <li><span class="n">03</span><div><h3>Pergunte</h3>
-          <p>O assistente responde só com a base oficial, cita a chave de cada número e avisa quando o assunto está em aberto.</p>
+          <p>O assistente responde só com as informações oficiais, mostra de onde veio cada número e avisa quando um assunto ainda não está definido.</p>
           <ul class="exemplos">${[
             "Qual a taxa mínima do crédito com garantia de imóvel e qual o aviso legal?",
             "O lead tem R$ 500 mil e quer viver de renda. O que eu envio e em que etapa?",
             "Escreva uma mensagem de WhatsApp apresentando o Guia da Escola para quem nunca investiu.",
           ].map((p) => `<li><span>${esc(p)}</span><button class="btn" type="button" data-copiar="${esc(p)}" data-msg="Pergunta copiada">Copiar</button></li>`).join("")}</ul></div></li>
         <li><span class="n">04</span><div><h3>Mantenha atualizado</h3>
-          <p>Quando a fonte mudar, baixe o CONHECIMENTO.md de novo e troque o anexo do Projeto. Quem usa o Claude Code no repositório tem a skill <code>closer-auvp</code>, que já lê a versão do repositório.</p></div></li>
+          <p>Quando houver atualização nos materiais, baixe a base de conhecimento de novo e troque o arquivo anexado no Projeto.</p></div></li>
       </ol></section>`;
   }
 
@@ -315,7 +318,7 @@
     try {
       estado.dados = await fetch("dados.json", { cache: "no-cache" }).then((r) => r.json());
     } catch {
-      $("#conteudo").innerHTML = '<div class="carregando"><p>Os dados da plataforma não carregaram. Confira a conexão e tente de novo. Se continuar, a sessão pode ter expirado: entre de novo com a senha.</p><button class="btn btn--ouro" type="button" onclick="location.reload()">Tentar de novo</button></div>';
+      $("#conteudo").innerHTML = '<div class="carregando"><p>Não conseguimos carregar a página. Confira a sua internet e tente de novo. Se não resolver, saia e entre de novo com a senha.</p><button class="btn btn--ouro" type="button" onclick="location.reload()">Tentar de novo</button></div>';
       return;
     }
     const { closers, gerado_em } = estado.dados;
