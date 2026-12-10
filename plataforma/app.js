@@ -98,7 +98,7 @@
         </div>
         ${e.dica ? `<div class="dica"><b>Como usar.</b> ${esc(e.dica)}</div>` : ""}
       </section>
-      ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">${closer() ? "Os links, QR Codes e HTML já saem com a sua identificação (utm_content)." : "Abra, baixe ou copie os links de cada material."}</p><div class="docs">${docs.map(cartaoDoc).join("")}</div></section>` : ""}
+      ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">${closer() ? "Os links, QR Codes e HTML já saem com a sua identificação (utm_content)." : "Abra, baixe ou copie os links de cada material."}</p><div class="docs">${gradeDocs(docs)}</div></section>` : ""}
       ${e.fatos?.length ? `<section class="secao"><h2>Regras e números que você usa aqui</h2><div class="fatos-etapa" style="margin-top:16px">${e.fatos.map((f) => `<div class="fato-chip"><code>${esc(f.chave)}</code><strong>${esc(f.valor)}</strong></div>`).join("")}</div></section>` : ""}
       ${e.lacunas?.length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Estes documentos desta etapa ainda não existem.</p><div class="lacunas">${e.lacunas.map((l) => `<div class="lacuna">${esc(l)}</div>`).join("")}</div></section>` : ""}`;
 
@@ -109,7 +109,16 @@
 
   // ---------- Documentos
 
-  function cartaoDoc(doc) {
+  // Grade: cards simples primeiro (2 por linha); se um sobrar sozinho, ocupa a linha toda.
+  // Cards com lâminas avulsas vêm depois, sempre na largura toda.
+  function gradeDocs(docs) {
+    const simples = docs.filter((d) => !d.partes?.length);
+    const sobra = simples.length % 2 === 1;
+    return simples.map((d, i) => cartaoDoc(d, sobra && i === simples.length - 1)).join("") +
+      docs.filter((d) => d.partes?.length).map((d) => cartaoDoc(d)).join("");
+  }
+
+  function cartaoDoc(doc, largo = false) {
     const arq = caminhoDoCloser(doc, doc.arquivo);
     const nomeArq = doc.arquivo.split("/").pop();
     const unico = !doc.externo && !doc.arquivo.endsWith("index.html");
@@ -142,7 +151,7 @@
         ${links}
       </article>`;
     }
-    return `<article class="doc">
+    return `<article class="doc${largo ? " doc--largo" : ""}">
       <a class="doc__capa" href="${esc(arq)}" target="_blank" rel="noopener" style="${doc.capa ? `background-image:url('${esc(doc.capa)}')` : ""}" aria-label="Abrir ${esc(doc.nome)}">${doc.capa ? "" : "<span>Sem miniatura</span>"}${doc.versao ? `<b class="doc__versao">${esc(doc.versao)}</b>` : ""}</a>
       <div class="doc__corpo">
         <div class="chips">${doc.trilhas.map(trilhaChip).join("")}${doc.etapas.map((id) => `<span class="chip">${esc(etapaNome(id))}</span>`).join("")}</div>
@@ -206,7 +215,7 @@
         : "Para links por closer, cadastre o time em fonte/closers.yml.";
     return abertura("Materiais para enviar ao cliente", texto) +
       (documentos.some((d) => d.destaque) ? `<section class="secao">${documentos.filter((d) => d.destaque).map(cartaoDestaque).join("")}</section>` : "") +
-      `<section class="secao"><div class="docs">${documentos.filter((d) => !d.destaque).map(cartaoDoc).join("")}</div></section>`;
+      `<section class="secao"><div class="docs">${gradeDocs(documentos.filter((d) => !d.destaque))}</div></section>`;
   }
 
   // ---------- Fatos
