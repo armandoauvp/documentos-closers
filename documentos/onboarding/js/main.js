@@ -196,6 +196,11 @@
   document.querySelectorAll(".sempre-pop").forEach((pop) => {
     pop.addEventListener("click", () => pop.classList.add("is-dismissed"));
   });
+  // Esc também fecha o aviso, se ele estiver aberto
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Escape") return;
+    document.querySelectorAll(".sempre-pop.is-visible:not(.is-dismissed)").forEach((pop) => pop.classList.add("is-dismissed"));
+  });
 
   // ---------- Sem viúvas ----------
   // Une as duas últimas palavras de cada título e parágrafo com um espaço

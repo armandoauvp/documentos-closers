@@ -1,11 +1,11 @@
 {
  "guia-escola": {
-  "hash": "6aee9d4a8101085ea294d924c7c95e8d4e3aa72fe492aca366f6c7fb6adc8641",
+  "hash": "d331327ec1afc0b17fcbea82e4231b9d6cbabc1b61546930525ea70acd378cae",
   "capa": "guia-escola.jpg",
   "pdf": "guia-escola.pdf"
  },
  "laminas": {
-  "hash": "038461c9c319e4027a4eb8eb2b2e5eb0792c2efd799941936115f4188da86bb3",
+  "hash": "e7b4c0ca21cb219b3d74e8b0892fe23b33e5f9f969a5ca962dbefa90cde11cbe",
   "capa": "laminas.jpg",
   "pdf": "laminas.pdf",
   "partes": {
@@ -44,11 +44,11 @@
   }
  },
  "onboarding": {
-  "hash": "143d8ff40f6aa04524a5b11baa07cd89d5bc8782697e44106c16e70aa0cc6fb7",
+  "hash": "580a70af731061bae6010eaaf72ba9f9edda316ed9944455a502add06cb48e40",
   "capa": "onboarding.jpg"
  },
  "guia-escola-formulario": {
-  "hash": "33d06d0395f22f33097f4a688fa7df74a488d1f99189942e8dc21d46d76e40df",
+  "hash": "6eefc630393bfcc3862d9f8539b5270a2f8dd75e2a096972f23f781fe4a5d9a3",
   "capa": "guia-escola-formulario.jpg",
   "pdf": "guia-escola-formulario.pdf"
  },

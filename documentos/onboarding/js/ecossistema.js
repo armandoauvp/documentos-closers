@@ -49,6 +49,8 @@
       t: "ETFs",
       d: "Fundos de índice com metodologia própria, negociados na bolsa: {{ etfs.tickers }}. Taxas de administração de {{ etfs.taxas_faixa }}.",
       topicos: ["Metodologias transparentes", "Compra e venda como uma ação"],
+      // regra da CVM: obrigatório sempre que os ETFs aparecem
+      aviso: "{{ etfs.aviso_transparencia_site }}",
       img: "assets/img/etfs.svg",
     },
   ];
@@ -96,6 +98,7 @@
   const mTit = document.getElementById("eco-modal-tit");
   const mDesc = document.getElementById("eco-modal-desc");
   const mTopicos = document.getElementById("eco-modal-topicos");
+  const mAviso = document.getElementById("eco-modal-aviso");
   let origem = null;
 
   function transformDe(r) {
@@ -117,6 +120,8 @@
       .map((tp) => `<li><i class="ph-fill ph-check-circle"></i><span>${esc(tp)}</span></li>`)
       .join("");
     mTopicos.hidden = !it.topicos;
+    mAviso.innerHTML = it.aviso ? `<b>Aviso de transparência:</b> ${esc(it.aviso)}` : "";
+    mAviso.hidden = !it.aviso;
     if (window.semViuva) {
       window.semViuva(mDesc);
       mTopicos.querySelectorAll("span").forEach(window.semViuva);

@@ -352,6 +352,23 @@ body.hide-todo .todo { text-decoration: none; }
   transition: transform 0.45s var(--ease);
 }
 .sempre-pop.is-visible .sempre-pop__card { transform: none; }
+.sempre-pop__card { position: relative; }
+.sempre-pop__fechar {
+  position: absolute;
+  top: 0.6em;
+  right: 0.6em;
+  display: grid;
+  place-items: center;
+  width: 2.2em;
+  height: 2.2em;
+  border: 1px solid rgba(246, 198, 85, 0.35);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gold);
+  font-size: 1em;
+  cursor: pointer;
+}
+.sempre-pop__fechar:hover { background: var(--gold-soft); }
 .sempre-pop__icon {
   display: inline-grid;
   place-items: center;
@@ -990,6 +1007,8 @@ sup { font-size: 0.65em; line-height: 0; }
 .eco-modal-corpo { padding: 1.1em 1.6em 1.4em; border-top: 1px solid var(--line-soft); }
 .eco-modal-corpo b { display: block; margin-bottom: 0.3em; font-family: var(--font-display); font-size: 1.6em; font-weight: 700; line-height: 1.12; color: var(--gold); }
 .eco-modal-corpo p { color: rgba(255, 255, 255, 0.85); max-width: 62ch; }
+.eco-modal-aviso { margin-top: 1em; padding-top: 0.8em; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 0.8em; color: var(--muted, #a1a1aa); }
+.eco-modal-aviso b { display: inline; margin: 0; font: inherit; font-weight: 700; color: var(--ink); }
 .eco-modal-topicos { list-style: none; display: grid; gap: 0.45em 1.4em; margin-top: 0.9em; }
 /* com quatro ou mais tópicos curtos, duas colunas: o popup não cresce demais */
 .eco-modal-topicos:has(li:nth-child(4)) { grid-template-columns: 1fr 1fr; }

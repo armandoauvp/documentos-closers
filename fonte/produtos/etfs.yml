@@ -34,5 +34,9 @@ fundos:
     indice: Índice Teva Bitcoin Fear Arbitrage
     resumo: Combina Bitcoin e renda fixa e ajusta a alocação conforme o medo ou a ganância do mercado de criptoativos.
 
+# Aviso de transparência: regra da CVM (a AUVP já foi autuada). Obrigatório em todo material que cite os ETFs.
+# Refere-se ao meio em que é lido: "deste site" online e "deste PDF" no documento exportado.
+aviso_transparencia_site: A AUVP recebe remuneração relacionada a todos os ETFs deste site.
+aviso_transparencia_pdf: A AUVP recebe remuneração relacionada a todos os ETFs deste PDF.
 aviso_resumo: ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura.
 aviso: Este material tem caráter exclusivamente informativo e não constitui oferta, recomendação ou solicitação de compra ou venda de qualquer ativo. ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura. Antes de investir, leia o regulamento e os documentos oficiais de cada fundo, disponíveis nas páginas dos ETFs no site do BTG Pactual.

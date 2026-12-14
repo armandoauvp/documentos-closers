@@ -20,7 +20,7 @@ const LaminaAberta: React.FC<{ de: number; ate: number }> = ({ de, ate }) => {
   );
   const escala = 0.72;
   const visivel = 590;
-  const rolagem = interpolate(quadro, [de + 40, ate - 30], [0, 1878 * escala - visivel], {
+  const rolagem = interpolate(quadro, [de + 40, ate - 30], [0, 1899 * escala - visivel], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: Easing.inOut(Easing.cubic),
@@ -51,7 +51,7 @@ const LaminaAberta: React.FC<{ de: number; ate: number }> = ({ de, ate }) => {
             src={staticFile("plataforma/docs/laminas-auvp-etfs.html")}
             style={{
               width: 794,
-              height: 1878,
+              height: 1899,
               border: 0,
               transformOrigin: "0 0",
               transform: `translateY(${-rolagem}px) scale(${escala})`,

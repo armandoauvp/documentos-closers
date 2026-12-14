@@ -165,6 +165,8 @@ Cada linha é `chave` = valor. A chave diz de onde o fato vem (`credito.garantia
 - `etfs.fundos.abtc11.taxa` = 0,39% a.a.
 - `etfs.fundos.abtc11.indice` = Índice Teva Bitcoin Fear Arbitrage
 - `etfs.fundos.abtc11.resumo` = Combina Bitcoin e renda fixa e ajusta a alocação conforme o medo ou a ganância do mercado de criptoativos.
+- `etfs.aviso_transparencia_site` = A AUVP recebe remuneração relacionada a todos os ETFs deste site.
+- `etfs.aviso_transparencia_pdf` = A AUVP recebe remuneração relacionada a todos os ETFs deste PDF.
 - `etfs.aviso_resumo` = ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura.
 - `etfs.aviso` = Este material tem caráter exclusivamente informativo e não constitui oferta, recomendação ou solicitação de compra ou venda de qualquer ativo. ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura. Antes de investir, leia o regulamento e os documentos oficiais de cada fundo, disponíveis nas páginas dos ETFs no site do BTG Pactual.
 
@@ -352,7 +354,7 @@ Guia completo · AUVP Escola
  Corporate
  Conta PJ para a sua empresa.
  /corporate ↗ 
- * Sujeito a análise de crédito. 03 
+ Aviso de transparência: A AUVP recebe remuneração relacionada a todos os ETFs deste site. A AUVP recebe remuneração relacionada a todos os ETFs deste PDF. · * Sujeito a análise de crédito. 03 
  Mais do que um treinamento, somos uma comunidade. 
  Nascemos da educação financeira e hoje acompanhamos você em cada momento da sua relação com o dinheiro.
  +60 mil clientes ativos 
@@ -551,7 +553,7 @@ Lâminas de produto AUVP · v4
  AUVP Corretora de Seguros · CNPJ 61.277.277/0001-50; coberturas e condições variam conforme a seguradora e a apólice.
  Nenhuma estrutura patrimonial garante isenção de tributos.
  A AUVP é correspondente bancário do BTG Pactual, responsável pelos produtos e serviços financeiros da AUVP Corporate.
- ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura.
+ ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura. Aviso de transparência: A AUVP recebe remuneração relacionada a todos os ETFs deste site. A AUVP recebe remuneração relacionada a todos os ETFs deste PDF. 
  AUVP Consultoria Financeira de Investimentos Ltda · CNPJ 49.479.036/0001-99 · Consultoria de valores mobiliários regulada nos termos da Resolução CVM nº 19/2021.
  AUVP Capital · auvpcapital.com.br
  AUVP Consultoria
@@ -863,6 +865,7 @@ Não com achismo.
  Conheça a carteira, a metodologia e a rentabilidade de cada ETF.
  Conhecer os ETFs 
  Aponte a câmera 
+ Aviso de transparência: A AUVP recebe remuneração relacionada a todos os ETFs deste site. A AUVP recebe remuneração relacionada a todos os ETFs deste PDF. 
  Este material tem caráter exclusivamente informativo e não constitui oferta, recomendação ou solicitação de compra ou venda de qualquer ativo. ETFs são fundos de índice negociados em bolsa e estão sujeitos a riscos, inclusive de mercado. Rentabilidade passada não representa garantia de rentabilidade futura. Antes de investir, leia o regulamento e os documentos oficiais de cada fundo, disponíveis nas páginas dos ETFs no site do BTG Pactual.
  AUVP Capital · auvpetfs.com.br
 ```

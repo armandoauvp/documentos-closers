@@ -35,7 +35,9 @@ a{color:inherit;text-decoration:none}
 .rodape .logo{width:71px;height:auto;color:#000}
 .escura .rodape .logo{color:var(--ouro)}
 .rodape .num{margin-left:auto;font:600 8.7px/1 var(--titulo);letter-spacing:.2em;color:var(--z500)}
-.rodape .nota{margin-left:auto;font-size:8px;color:var(--z500)}
+.rodape .nota{margin-left:auto;font-size:8px;line-height:1.5;color:var(--z500);text-align:right}
+.rodape .nota b{color:var(--z900)}
+.escura .rodape .nota b{color:#fff}
 .rodape .nota + .num{margin-left:24px}
 
 /* tipografia */
@@ -193,6 +195,8 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
 .ultrablue{background:linear-gradient(135deg,#1e3a8a,#0b1a3f)} .ultrablue .logo{color:#fff}
 .legend{background:linear-gradient(135deg,#d6a63a,#7a5410)} .legend .logo{color:#fff}
 .nota-p{margin:20px 0 0;font-size:9.3px;color:var(--z500)}
+/* aviso de transparência dos ETFs: "deste site" na tela, "deste PDF" no documento exportado */
+.so-pdf{display:none}@media print{.so-tela{display:none}.so-pdf{display:inline}}
 </style>
 </head>
 <body>
@@ -276,7 +280,7 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;margin:0;letter-spacing:-.
       </ul>
     </div>
   </div>
-  <footer class="rodape"><span class="logo">{{ svg assets/logo-auvp.svg }}</span><span class="nota">* Sujeito a análise de crédito.</span><span class="num">03</span></footer>
+  <footer class="rodape"><span class="logo">{{ svg assets/logo-auvp.svg }}</span><span class="nota"><b>Aviso de transparência:</b> <span class="so-tela">{{ etfs.aviso_transparencia_site }}</span><span class="so-pdf">{{ etfs.aviso_transparencia_pdf }}</span> · * Sujeito a análise de crédito.</span><span class="num">03</span></footer>
 </section>
 
 <!-- ============ 04 · Quem somos ============ -->
