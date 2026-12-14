@@ -33,7 +33,9 @@ CAMINHOS = [
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
 ]
-LARGURA_CAPA = 480
+# os cards da Central chegam a ~560 px; o dobro deixa a capa nítida em telas de alta densidade
+LARGURA_CAPA = 1200
+LARGURA_PARTE = 800  # lâminas avulsas, em cards menores
 LARGURA_DESTAQUE = 1600  # capa grande do material em evidência no topo de Documentos
 
 
@@ -101,7 +103,7 @@ def separar_partes(doc, saida, pdf):
             with pymupdf.open() as so:
                 so.insert_pdf(d, from_page=i, to_page=i)
                 so.save(build.IMPRESSOS / f"{base}.pdf", garbage=3, deflate=True)
-            miniatura(build.IMPRESSOS / f"{base}.pdf", build.IMPRESSOS / f"{base}.jpg")
+            miniatura(build.IMPRESSOS / f"{base}.pdf", build.IMPRESSOS / f"{base}.jpg", largura=LARGURA_PARTE)
             item[id_parte] = {"pdf": f"{base}.pdf", "capa": f"{base}.jpg"}
     return item
 
