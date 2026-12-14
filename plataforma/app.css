@@ -22,6 +22,9 @@ a{color:inherit}
 button,select,input{font:inherit;color:inherit}
 h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;letter-spacing:-.01em;margin:0;line-height:1.15}
 :focus-visible{outline:2px solid var(--ouro);outline-offset:2px}
+/* miniaturas: no hover só escurecem de leve */
+.doc__capa,.destaque__capa,.parte__capa{transition:filter .2s}
+.doc__capa:hover,.destaque__capa:hover,.parte__capa:hover{filter:brightness(.92)}
 [hidden]{display:none!important}
 
 .logo{display:inline-block;width:92px;height:18px;background:currentColor;
@@ -128,7 +131,7 @@ main{max-width:var(--largura);margin:0 auto;padding:0 24px 64px}
 .doc__versao{position:absolute;left:14px;bottom:14px;background:var(--ouro);color:var(--z900);padding:7px 12px;font:700 13px/1 var(--titulo)}
 .destaque{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);background:var(--preto);color:#fff;border-top:2px solid var(--ouro)}
 .destaque__capa{display:block;aspect-ratio:16/9;background:var(--preto-2) center/cover no-repeat;position:relative}
-.destaque__capa:hover{outline:2px solid var(--ouro);outline-offset:-2px}
+
 .destaque__capa span{position:absolute;inset:0;display:grid;place-items:center;color:var(--z400);font:600 13px var(--titulo)}
 .destaque__corpo{padding:28px 30px;display:flex;flex-direction:column;gap:14px;justify-content:center}
 .destaque h2{font-size:28px;line-height:1.15;color:#fff}
@@ -148,7 +151,7 @@ main{max-width:var(--largura);margin:0 auto;padding:0 24px 64px}
 .partes{list-style:none;margin:0;padding:20px 22px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .parte{background:#fff;border:1px solid var(--z200);display:flex;flex-direction:column}
 .parte__capa{display:block;aspect-ratio:3/4;background:var(--z200) center top/cover no-repeat;border-bottom:1px solid var(--z200);position:relative}
-.parte__capa:hover{outline:2px solid var(--ouro);outline-offset:-2px}
+
 .parte__capa span{position:absolute;inset:0;display:grid;place-items:center;color:var(--z400);font:600 12px var(--titulo)}
 .parte__corpo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex:1}
 .parte h4{margin:0;font:700 16px/1.25 var(--titulo)}
