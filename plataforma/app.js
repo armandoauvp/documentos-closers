@@ -5,7 +5,19 @@
   const $ = (sel, el = document) => el.querySelector(sel);
   const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const CHAVE_CLOSER = "auvp-closer";
-  const estado = { dados: null, trilha: "todas", etapa: null, busca: "" };
+  const CHAVE_TIME = "auvp-time";
+  // Cada time vê a trilha que vende; sem time escolhido, vê tudo
+  const TIMES = {
+    escola: { nome: "Escola", trilha: "escola" },
+    consultoria: { nome: "Consultoria", trilha: "capital" },
+  };
+  const estado = { dados: null, etapa: null, busca: "" };
+  const time = () => (TIMES[localStorage.getItem(CHAVE_TIME)] ? localStorage.getItem(CHAVE_TIME) : "");
+  const trilhaAtual = () => TIMES[time()]?.trilha || "todas";
+  // Lacuna é um texto ou {nome, trilhas}, quando vale para uma trilha só
+  const lacunasDaTrilha = (e) => (e.lacunas || []).filter((l) => trilhaAtual() === "todas" || !l.trilhas || l.trilhas.includes(trilhaAtual()));
+  const nomeLacuna = (l) => (typeof l === "string" ? l : l.nome);
+  const daTrilha = (doc) => trilhaAtual() === "todas" || doc.trilhas.includes(trilhaAtual());
 
   // ---------- utilidades
 
@@ -68,23 +80,18 @@
 
   function telaJornada() {
     const { etapas, trilhas, documentos } = estado.dados;
-    const visivel = (e) => estado.trilha === "todas" || e.trilhas.includes(estado.trilha);
+    const visivel = (e) => trilhaAtual() === "todas" || e.trilhas.includes(trilhaAtual());
     if (!estado.etapa || !visivel(etapas.find((e) => e.id === estado.etapa))) {
       estado.etapa = (etapas.find(visivel) || etapas[0]).id;
     }
-    const docsDaTrilha = (e) => e.documentos.filter((id) => estado.trilha === "todas" || docPorId(id)?.trilhas.includes(estado.trilha));
-
-    const filtros = `<div class="filtros" role="group" aria-label="Trilha">
-      <button class="filtro" data-trilha="todas" aria-pressed="${estado.trilha === "todas"}">Todas as trilhas</button>
-      ${Object.entries(trilhas).map(([id, t]) => `<button class="filtro" data-trilha="${esc(id)}" aria-pressed="${estado.trilha === id}">${esc(t.nome)}</button>`).join("")}
-    </div>`;
+    const docsDaTrilha = (e) => e.documentos.filter((id) => docPorId(id) && daTrilha(docPorId(id)));
 
     const lista = `<ol class="etapas">${etapas.map((e, i) => {
       const n = docsDaTrilha(e).length;
       return `<li class="etapa ${visivel(e) ? "" : "apagada"}"><button type="button" data-etapa="${esc(e.id)}" aria-pressed="${e.id === estado.etapa}" ${visivel(e) ? "" : "disabled"}>
         <span class="n">${String(i + 1).padStart(2, "0")}</span>
         <span class="nome">${esc(e.nome)}</span>
-        <span class="qtd">${n ? `<b>${n}</b> documento${n > 1 ? "s" : ""}` : "Sem documento"}${e.lacunas?.length ? `<br>${e.lacunas.length} sem material` : ""}</span>
+        <span class="qtd">${n ? `<b>${n}</b> documento${n > 1 ? "s" : ""}` : "Sem documento"}${lacunasDaTrilha(e).length ? `<br>${lacunasDaTrilha(e).length} sem material` : ""}</span>
       </button></li>`;
     }).join("")}</ol>`;
 
@@ -103,11 +110,13 @@
       </section>
       ${docs.length ? `<section class="secao"><h2>Documentos desta etapa</h2><p class="sub">${closer() ? "Os links e QR Codes já saem com a sua identificação." : "Abra, baixe ou copie os links de cada material."}</p><div class="docs">${gradeDocs(docs)}</div></section>` : ""}
       ${e.fatos?.length ? `<section class="secao"><h2>Regras e números que você usa aqui</h2><div class="fatos-etapa" style="margin-top:16px">${e.fatos.map((f) => `<div class="fato-chip"><code>${esc(f.chave)}</code><strong>${esc(f.valor)}</strong></div>`).join("")}</div></section>` : ""}
-      ${e.lacunas?.length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Estes documentos desta etapa ainda não existem.</p><div class="lacunas">${e.lacunas.map((l) => `<div class="lacuna">${esc(l)}</div>`).join("")}</div></section>` : ""}`;
+      ${lacunasDaTrilha(e).length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Estes documentos desta etapa ainda não existem.</p><div class="lacunas">${lacunasDaTrilha(e).map((l) => `<div class="lacuna">${esc(nomeLacuna(l))}</div>`).join("")}</div></section>` : ""}`;
 
     return abertura("O material certo para cada etapa da venda",
-      "Escolha a trilha e a etapa para ver o objetivo, quando o lead entra e sai dela e os documentos oficiais.",
-      filtros + lista) + detalhe;
+      trilhaAtual() === "todas"
+        ? "Escolha a etapa para ver o objetivo, quando o lead entra e sai dela e os documentos oficiais. Escolha o seu time no topo para ver só a sua trilha."
+        : `Trilha ${trilhas[trilhaAtual()].nome}. Escolha a etapa para ver o objetivo, quando o lead entra e sai dela e os documentos oficiais.`,
+      lista) + detalhe;
   }
 
   // ---------- Documentos
@@ -209,16 +218,31 @@
   }
 
   function telaDocumentos() {
-    const { documentos, closers } = estado.dados;
+    const { closers } = estado.dados;
+    const documentos = estado.dados.documentos.filter(daTrilha);
     const nome = closers.find((c) => c.id === closer())?.nome;
+    const DESCRICAO = {
+      escola: "A apresentação para conduzir a reunião, os guias da AUVP Escola e o onboarding de novos alunos. Abra, baixe o PDF ou copie os links e QR Codes, sempre na versão oficial e atualizada.",
+      consultoria: "As lâminas de cada produto da AUVP Capital & Banking: consultoria, crédito, câmbio, seguros, wealth, corporate e ETFs. Abra, baixe o PDF ou copie os links e QR Codes, sempre na versão oficial e atualizada.",
+    };
     const texto = nome
       ? `Personalizado para ${nome}: os links, QR Codes e arquivos que você enviar vão identificar as vendas como suas.`
       : closers.length
         ? "Escolha o seu nome no topo da página. Assim, os links e QR Codes que você enviar vão identificar as vendas como suas."
-        : "A apresentação para conduzir a reunião, os guias da AUVP Escola, o onboarding de novos alunos e as lâminas de cada produto da AUVP Capital. Abra, baixe o PDF ou copie os links e QR Codes, sempre na versão oficial e atualizada.";
+        : DESCRICAO[time()] || "A apresentação para conduzir a reunião, os guias da AUVP Escola, o onboarding de novos alunos e as lâminas de cada produto da AUVP Capital. Abra, baixe o PDF ou copie os links e QR Codes, sempre na versão oficial e atualizada.";
     return abertura("Materiais para enviar ao cliente", texto, AVISO_PRODUTO) +
       (documentos.some((d) => d.destaque) ? `<section class="secao">${documentos.filter((d) => d.destaque).map(cartaoDestaque).join("")}</section>` : "") +
-      `<section class="secao"><div class="docs">${gradeDocs(documentos.filter((d) => !d.destaque))}</div></section>`;
+      `<section class="secao"><div class="docs">${gradeDocs(documentos.filter((d) => !d.destaque))}</div></section>` +
+      faltando();
+  }
+
+  // Com um time escolhido: os materiais que a jornada dele ainda não tem
+  function faltando() {
+    if (trilhaAtual() === "todas") return "";
+    const itens = estado.dados.etapas
+      .filter((e) => e.trilhas.includes(trilhaAtual()))
+      .flatMap((e) => lacunasDaTrilha(e).map((l) => `<div class="lacuna">${esc(nomeLacuna(l))}<small>${esc(e.nome)}</small></div>`));
+    return itens.length ? `<section class="secao"><h2>Ainda sem material</h2><p class="sub">Materiais que o time usa e que ainda vamos trazer para a Central. Tem um desses pronto? Mande para o time de Produto.</p><div class="lacunas">${itens.join("")}</div></section>` : "";
   }
 
   // ---------- Fatos
@@ -291,6 +315,11 @@
 
   // ---------- roteamento
 
+  function escolherTime(t) {
+    TIMES[t] ? localStorage.setItem(CHAVE_TIME, t) : localStorage.removeItem(CHAVE_TIME);
+    document.querySelectorAll("[data-time]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.time === time())));
+  }
+
   const TELAS = { jornada: telaJornada, documentos: telaDocumentos, fatos: telaFatos, assistente: telaAssistente };
 
   function render() {
@@ -303,10 +332,10 @@
   }
 
   document.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-copiar],[data-trilha],[data-etapa]");
+    const b = ev.target.closest("[data-copiar],[data-time],[data-etapa]");
     if (!b) return;
     if (b.dataset.copiar !== undefined) return copiar(b.dataset.copiar, b.dataset.msg || "Copiado");
-    if (b.dataset.trilha) { estado.trilha = b.dataset.trilha; render(); }
+    if (b.dataset.time !== undefined) { escolherTime(b.dataset.time); render(); }
     if (b.dataset.etapa) { estado.etapa = b.dataset.etapa; render(); }
   });
   document.addEventListener("input", (ev) => {
@@ -321,6 +350,14 @@
       $("#conteudo").innerHTML = '<div class="carregando"><p>Não conseguimos carregar a página. Confira a sua internet e tente de novo. Se não resolver, saia e entre de novo com a senha.</p><button class="btn btn--ouro" type="button" onclick="location.reload()">Tentar de novo</button></div>';
       return;
     }
+    // ?time=consultoria (ou escola) abre já no time, para mandar o link a cada equipe
+    const pedido = new URLSearchParams(location.search).get("time");
+    if (pedido !== null) {
+      escolherTime(pedido);
+      history.replaceState(null, "", location.pathname + location.hash);
+    }
+    $("#time").innerHTML = [["", "Todos"], ...Object.entries(TIMES).map(([id, t]) => [id, t.nome])]
+      .map(([id, nome]) => `<button type="button" data-time="${id}" aria-pressed="${id === time()}">${esc(nome)}</button>`).join("");
     const { closers, gerado_em } = estado.dados;
     if (closers.length) {
       const sel = $("#closer");

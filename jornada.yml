@@ -69,4 +69,5 @@ etapas:
     objetivo: Acompanhar o cliente e oferecer as outras soluções do ecossistema.
     entrada: Cliente ativo.
     saida: Novo produto contratado (cross-sell) ou renovação (AUVP Sempre).
-    lacunas: [Material de renovação AUVP Sempre]
+    # lacuna de uma trilha só: {nome, trilhas}
+    lacunas: [{nome: Material de renovação AUVP Sempre, trilhas: [escola]}]

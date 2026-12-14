@@ -60,6 +60,11 @@ class ErroBuild(Exception):
 
 # ---------------------------------------------------------------- fonte e catálogo
 
+
+def nome_lacuna(lacuna):
+    """Lacuna é um texto ou {nome, trilhas}, quando vale para uma trilha só."""
+    return lacuna["nome"] if isinstance(lacuna, dict) else lacuna
+
 def carregar_fonte():
     """Cada .yml de fonte/ vira uma chave com o nome do arquivo (credito.yml -> credito)."""
     dados, origem = {}, {}
@@ -349,7 +354,7 @@ def jornada_md(jornada, catalogo, dados):
         if dd:
             linhas.append(f"| Documentos | {' · '.join(d['nome'] for d in dd)} |")
         if e.get("lacunas"):
-            linhas.append(f"| Lacunas | {', '.join(e['lacunas'])} |")
+            linhas.append(f"| Lacunas | {', '.join(map(nome_lacuna, e['lacunas']))} |")
         if e.get("fatos"):
             linhas.append("| Regras na fonte | " + " · ".join(f"`{k}` = {valor_legivel(buscar(dados, k))}" for k in e["fatos"]) + " |")
         if e.get("dica"):
@@ -397,7 +402,7 @@ def conhecimento_md(jornada, catalogo, dados, origem, textos, divergencias):
         if docs:
             l.append(f"- Documentos: {'; '.join(docs)}")
         if e.get("lacunas"):
-            l.append(f"- Ainda sem material: {', '.join(e['lacunas'])}")
+            l.append(f"- Ainda sem material: {', '.join(map(nome_lacuna, e['lacunas']))}")
         if e.get("dica"):
             l.append(f"- Como usar: {e['dica']}")
         l.append("")

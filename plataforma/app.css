@@ -37,6 +37,12 @@ h1,h2,h3,h4{font-family:var(--titulo);font-weight:700;letter-spacing:-.01em;marg
 .abas a:hover{color:#fff}
 .abas a[aria-current="page"]{color:#fff;border-bottom-color:var(--ouro)}
 .beta{display:inline-block;margin-left:6px;padding:2px 6px;border:1px solid var(--ouro);color:var(--ouro);font:700 10px/1.2 var(--titulo);vertical-align:2px}
+.time{margin-left:auto;display:flex;border:1px solid var(--preto-3)}
+.time button{cursor:pointer;min-height:38px;padding:0 14px;border:0;background:transparent;color:var(--z400);font:600 13px/1 var(--titulo)}
+.time button:hover{color:#fff}
+.time button[aria-pressed="true"]{background:var(--ouro);color:var(--z900)}
+.time + .closer, .time + .closer[hidden] + .sair{margin-left:0}
+.lacuna small{display:block;margin-top:4px;font-size:12px;color:var(--z500)}
 .closer{margin-left:auto;display:flex;align-items:center;gap:10px;font:600 13px/1 var(--titulo);color:var(--z400)}
 .topo .sair{margin-left:auto;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--preto-3);color:#fff;font:700 13px var(--titulo);text-decoration:none}
 .topo .sair:hover{border-color:var(--ouro);color:var(--ouro)}
@@ -211,3 +217,5 @@ mark{background:var(--ouro-claro);color:inherit;padding:0 1px}
   .abertura h1{font-size:30px}
 }
 @media (max-width:560px){.etapas{grid-template-columns:repeat(2,1fr)}.marca__nome{display:none}}
+/* no celular o seletor de time desce para uma linha própria, acima das abas */
+@media (max-width:560px){.time{order:2;width:100%;margin:0}.time button{flex:1}.topo .sair,.topo .time + .closer[hidden] + .sair{margin-left:auto}}
